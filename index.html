@@ -53,6 +53,9 @@ footer{margin-top:40px;background:var(--dark);color:#fff;text-align:center;paddi
 .admin-product{border-top:1px solid #eee;padding:12px 0}
 .admin-product input{max-width:150px}
 #loginArea .actions button{flex:1}
+.login-divider{border:0;border-top:1px solid #e5e7eb;margin:20px 0}
+.login-heading{font-size:15px;margin:12px 0 8px}
+#recaptcha-container{margin:10px 0;min-height:1px;overflow:hidden}
 @media(max-width:760px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.products{grid-template-columns:1fr}.product img{height:210px}.head{justify-content:center}}
 </style>
@@ -82,15 +85,30 @@ footer{margin-top:40px;background:var(--dark);color:#fff;text-align:center;paddi
 <div class="total" id="cartTotal">মোট: ৳০</div><button id="checkoutBtn">অর্ডারের তথ্য দিন</button>
 </section>
 <section class="panel" id="admin">
-<h2>Admin Panel</h2><p class="status">অনুমোদিত Admin Gmail দিয়ে লগইন করুন। Password মনে না থাকলে Forgot Password ব্যবহার করুন।</p>
+<h2>Admin Panel</h2>
+<p class="status">অনুমোদিত Gmail অথবা অনুমোদিত ফোন নম্বর দিয়ে লগইন করুন।</p>
 <div id="loginArea">
+<h3 class="login-heading">Gmail + Password Login</h3>
 <input id="email" type="email" placeholder="Admin Gmail" autocomplete="username">
 <input id="password" type="password" placeholder="Firebase Password" autocomplete="current-password">
 <div class="actions">
-<button id="loginBtn">Login</button>
+<button id="loginBtn">Gmail Login</button>
 <button id="resetPasswordBtn" class="secondary">Forgot Password?</button>
 </div>
 <div class="actions"><button id="verifyBtn" class="secondary">Verification Email পাঠান</button></div>
+
+<hr class="login-divider">
+<h3 class="login-heading">Phone Number + OTP Login</h3>
+<p class="status">বাংলাদেশি নম্বর লিখুন। যেমন: 01XXXXXXXXX</p>
+<input id="phoneNumber" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel">
+<div id="recaptcha-container"></div>
+<div class="actions">
+<button id="sendOtpBtn">OTP পাঠান</button>
+</div>
+<input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="৬ সংখ্যার OTP" class="hidden">
+<div class="actions">
+<button id="verifyOtpBtn" class="hidden">OTP Verify করে Login</button>
+</div>
 </div>
 <div id="adminArea" class="hidden">
 <p id="adminEmail" class="status"></p><button class="danger" id="logoutBtn">Logout</button>
@@ -130,9 +148,13 @@ const firebaseConfig = {
 };
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+auth.languageCode = "bn";
 const API_BASE = "https://smart-fashion-backend.onrender.com";
 const $ = id => document.getElementById(id);
 let products = [], cart = [], category = "সব";
+let confirmationResult = null;
+let recaptchaVerifier = null;
+let recaptchaWidgetReady = false;
 
 function esc(v){
   return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -163,7 +185,7 @@ async function loadProducts(){
   try{
     const response = await fetch(API_BASE + "/api/products");
     const result = await response.json();
-    if(!response.ok) throw new Error(result.error || "API Error: " + response.status);
+    if(!response.ok) throw new Error(result.error || result.message || "API Error: " + response.status);
 
     let rows = [];
     if(Array.isArray(result)) rows = result;
@@ -193,8 +215,7 @@ async function loadProducts(){
     $("loading").classList.add("hidden");
     renderProducts();
     renderCart();
-    if(auth.currentUser && auth.currentUser.emailVerified)
-      renderAdminProducts(auth.currentUser);
+    if(auth.currentUser) await refreshAdminState(auth.currentUser);
   }catch(error){
     console.error("Products loading error:",error);
     products = [];
@@ -293,7 +314,46 @@ $("sendOrderBtn").addEventListener("click",()=>{
     "বাস্তব অর্ডার API এখনো সংযুক্ত করা হয়নি। অর্ডার পাঠানো হয়নি।";
 });
 
-/* Admin login */
+/* Backend verifies that this Firebase account is one of the approved admins. */
+async function checkBackendAdmin(user){
+  const token = await user.getIdToken(true);
+  const response = await fetch(API_BASE + "/api/admin/me", {
+    method: "GET",
+    headers: { "Authorization": "Bearer " + token }
+  });
+  const result = await response.json().catch(()=>({}));
+  if(!response.ok || !result.success){
+    const message = result.message || "এই অ্যাকাউন্ট Admin হিসেবে অনুমোদিত নয়।";
+    throw new Error(message);
+  }
+  return result.admin || {};
+}
+
+async function refreshAdminState(user){
+  if(!user){
+    $("loginArea").classList.remove("hidden");
+    $("adminArea").classList.add("hidden");
+    return false;
+  }
+  try{
+    const adminInfo = await checkBackendAdmin(user);
+    $("loginArea").classList.add("hidden");
+    $("adminArea").classList.remove("hidden");
+    $("adminEmail").textContent = adminInfo.loginType === "phone"
+      ? "অনুমোদিত ফোন Admin: " + (adminInfo.phone || user.phoneNumber || "")
+      : "অনুমোদিত Gmail Admin: " + (adminInfo.email || user.email || "");
+    if(products.length) await renderAdminProducts(user);
+    $("adminMessage").textContent = "Admin Login সফল।";
+    return true;
+  }catch(error){
+    $("loginArea").classList.remove("hidden");
+    $("adminArea").classList.add("hidden");
+    $("adminMessage").textContent = error.message;
+    return false;
+  }
+}
+
+/* Gmail + Password Login */
 async function adminLogin(){
   $("adminMessage").textContent = "";
   const email = $("email").value.trim();
@@ -310,7 +370,8 @@ async function adminLogin(){
       await auth.signOut();
       return;
     }
-    $("adminMessage").textContent = "Login সফল।";
+    const allowed = await refreshAdminState(cred.user);
+    if(!allowed) await auth.signOut();
   }catch(e){
     $("adminMessage").textContent = firebaseErrorMessage(e);
   }
@@ -322,12 +383,98 @@ function firebaseErrorMessage(e){
   if(code === "auth/invalid-email") return "সঠিক Gmail address লিখুন।";
   if(code === "auth/too-many-requests") return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
   if(code === "auth/network-request-failed") return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
-  if(code === "auth/operation-not-allowed") return "Firebase Console-এ Email/Password sign-in চালু আছে কি না দেখুন।";
+  if(code === "auth/operation-not-allowed") return "Firebase Console-এ প্রয়োজনীয় sign-in method চালু আছে কি না দেখুন।";
+  if(code === "auth/captcha-check-failed") return "reCAPTCHA যাচাই হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।";
   return "সমস্যা হয়েছে: " + (e.message || code || "Unknown error");
 }
 $("loginBtn").addEventListener("click",adminLogin);
 
-/* Password reset: পুরোনো password ছাড়াই Gmail-এ reset link পাঠায় */
+/* Phone number formatting for Bangladesh */
+function normalizeBangladeshPhone(value){
+  let phone = String(value || "").replace(/[\s()-]/g,"");
+  if(/^01[3-9]\d{8}$/.test(phone)) return "+88" + phone;
+  if(/^8801[3-9]\d{8}$/.test(phone)) return "+" + phone;
+  if(/^\+8801[3-9]\d{8}$/.test(phone)) return phone;
+  return null;
+}
+
+/* Firebase invisible/visible reCAPTCHA verifier */
+function createRecaptcha(){
+  if(recaptchaVerifier) return recaptchaVerifier;
+  recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+    "recaptcha-container",
+    {
+      size: "normal",
+      callback: function(){},
+      "expired-callback": function(){
+        $("adminMessage").textContent = "reCAPTCHA মেয়াদ শেষ হয়েছে। আবার OTP পাঠান।";
+      }
+    },
+    auth
+  );
+  return recaptchaVerifier;
+}
+
+async function sendPhoneOtp(){
+  $("adminMessage").textContent = "";
+  const phone = normalizeBangladeshPhone($("phoneNumber").value);
+  if(!phone){
+    $("adminMessage").textContent = "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন। যেমন 01XXXXXXXXX";
+    return;
+  }
+  $("sendOtpBtn").disabled = true;
+  try{
+    const verifier = createRecaptcha();
+    await verifier.render();
+    confirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
+    $("otpCode").classList.remove("hidden");
+    $("verifyOtpBtn").classList.remove("hidden");
+    $("adminMessage").textContent = "OTP পাঠানো হয়েছে। SMS থেকে ৬ সংখ্যার কোড লিখুন।";
+  }catch(error){
+    console.error("Phone OTP send error:", error);
+    $("adminMessage").textContent = firebaseErrorMessage(error);
+    try{
+      if(recaptchaVerifier) await recaptchaVerifier.clear();
+    }catch(_){}
+    recaptchaVerifier = null;
+  }finally{
+    $("sendOtpBtn").disabled = false;
+  }
+}
+
+async function verifyPhoneOtp(){
+  $("adminMessage").textContent = "";
+  const code = $("otpCode").value.trim();
+  if(!confirmationResult){
+    $("adminMessage").textContent = "আগে OTP পাঠান।";
+    return;
+  }
+  if(!/^\d{6}$/.test(code)){
+    $("adminMessage").textContent = "৬ সংখ্যার সঠিক OTP লিখুন।";
+    return;
+  }
+  $("verifyOtpBtn").disabled = true;
+  try{
+    const credential = await confirmationResult.confirm(code);
+    const allowed = await refreshAdminState(credential.user);
+    if(!allowed){
+      await auth.signOut();
+      $("adminMessage").textContent = "এই ফোন নম্বরটি অনুমোদিত Admin তালিকায় নেই।";
+      return;
+    }
+    confirmationResult = null;
+    $("otpCode").value = "";
+  }catch(error){
+    console.error("Phone OTP verify error:", error);
+    $("adminMessage").textContent = firebaseErrorMessage(error);
+  }finally{
+    $("verifyOtpBtn").disabled = false;
+  }
+}
+$("sendOtpBtn").addEventListener("click",sendPhoneOtp);
+$("verifyOtpBtn").addEventListener("click",verifyPhoneOtp);
+
+/* Password reset: sends a reset link to the Gmail address */
 $("resetPasswordBtn").addEventListener("click",async()=>{
   const email = $("email").value.trim();
   if(!email){
@@ -343,7 +490,7 @@ $("resetPasswordBtn").addEventListener("click",async()=>{
   }
 });
 
-/* Verification email: বর্তমান password দিয়ে sign-in করতে হবে */
+/* Verification email */
 $("verifyBtn").addEventListener("click",async()=>{
   const email = $("email").value.trim();
   const password = $("password").value;
@@ -368,12 +515,12 @@ $("verifyBtn").addEventListener("click",async()=>{
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
 
 auth.onAuthStateChanged(async user=>{
-  const verified = !!(user && user.emailVerified);
-  $("loginArea").classList.toggle("hidden",verified);
-  $("adminArea").classList.toggle("hidden",!verified);
-  if(!verified) return;
-  $("adminEmail").textContent = "লগইন: " + user.email;
-  if(products.length) await renderAdminProducts(user);
+  if(!user){
+    $("loginArea").classList.remove("hidden");
+    $("adminArea").classList.add("hidden");
+    return;
+  }
+  await refreshAdminState(user);
 });
 
 async function renderAdminProducts(user){
@@ -409,7 +556,7 @@ async function savePrice(i,user){
       }
     );
     const result = await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(result.error || "Backend rejected request ("+response.status+")");
+    if(!response.ok) throw new Error(result.message || result.error || "Backend rejected request ("+response.status+")");
     p.price = newPrice;
     renderProducts();
     await renderAdminProducts(user);
