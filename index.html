@@ -56,78 +56,62 @@ footer{margin-top:40px;background:var(--dark);color:#fff;text-align:center;paddi
 </head>
 <body>
 <header><div class="head">
-  <div class="logo">Smart Fashion &amp; Gadgets</div>
-  <nav><a href="#home">হোম</a><a href="#products">পণ্য</a><a href="#cart">কার্ট</a><a href="#admin">Admin</a></nav>
+<div class="logo">Smart Fashion &amp; Gadgets</div>
+<nav><a href="#home">হোম</a><a href="#products">পণ্য</a><a href="#cart">কার্ট</a><a href="#admin">Admin</a></nav>
 </div></header>
 <section class="hero" id="home"><h1>Smart Fashion &amp; Gadgets</h1><p>আপনার পছন্দের পণ্য কিনুন সহজেই</p></section>
-
 <main class="wrap">
 <section id="products">
-  <h2>আমাদের পণ্য</h2>
-  <div class="toolbar">
-    <input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন...">
-    <select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select>
-  </div>
-  <div class="chips">
-    <button class="active" data-cat="সব">সব পণ্য</button>
-    <button data-cat="Fashion">Fashion</button>
-    <button data-cat="Gadgets">Gadgets</button>
-  </div>
-  <p class="status" id="loading">পণ্য লোড হচ্ছে...</p>
-  <div class="products" id="productsList"></div>
-  <p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p>
+<h2>আমাদের পণ্য</h2>
+<div class="toolbar">
+<input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন...">
+<select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select>
+</div>
+<div class="chips">
+<button class="active" data-cat="সব">সব পণ্য</button><button data-cat="Fashion">Fashion</button><button data-cat="Gadgets">Gadgets</button>
+</div>
+<p class="status" id="loading">পণ্য লোড হচ্ছে...</p>
+<div class="products" id="productsList"></div>
+<p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p>
 </section>
-
 <section class="panel" id="cart">
-  <h2>🛒 আমার কার্ট</h2>
-  <div id="cartItems">কার্ট খালি।</div>
-  <div class="total" id="cartTotal">মোট: ৳০</div>
-  <button id="checkoutBtn">অর্ডারের তথ্য দিন</button>
+<h2>🛒 আমার কার্ট</h2><div id="cartItems">কার্ট খালি।</div>
+<div class="total" id="cartTotal">মোট: ৳০</div><button id="checkoutBtn">অর্ডারের তথ্য দিন</button>
 </section>
-
 <section class="panel" id="admin">
-  <h2>Admin Panel</h2>
-  <p class="status">অনুমোদিত Admin Gmail দিয়ে লগইন করুন।</p>
-  <div id="loginArea">
-    <input id="email" type="email" placeholder="Admin Gmail" autocomplete="username">
-    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-    <div class="actions"><button id="loginBtn">Login</button><button class="secondary" id="verifyBtn">Verification Email</button></div>
-  </div>
-  <div id="adminArea" class="hidden">
-    <p id="adminEmail" class="status"></p>
-    <button class="danger" id="logoutBtn">Logout</button>
-    <h3>পণ্যের দাম পরিবর্তন</h3>
-    <div id="adminProducts"></div>
-  </div>
-  <p id="adminMessage" class="status"></p>
+<h2>Admin Panel</h2><p class="status">অনুমোদিত Admin Gmail দিয়ে লগইন করুন।</p>
+<div id="loginArea">
+<input id="email" type="email" placeholder="Admin Gmail" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<div class="actions"><button id="loginBtn">Login</button><button id="verifyBtn">Verification Email</button></div>
+</div>
+<div id="adminArea" class="hidden">
+<p id="adminEmail" class="status"></p><button class="danger" id="logoutBtn">Logout</button>
+<h3>পণ্যের দাম পরিবর্তন</h3><div id="adminProducts"></div>
+</div>
+<p id="adminMessage" class="status"></p>
 </section>
-
 <section class="panel">
-  <h2>আমাদের সম্পর্কে</h2>
-  <p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডারের তথ্য পাঠান।</p>
-  <p>ডেলিভারি চার্জ: ঢাকার ভিতরে ৳৭০ | ঢাকার বাইরে ৳১৩০</p>
-  <p>Business Hours: সকাল ৯টা – রাত ১০টা</p>
+<h2>আমাদের সম্পর্কে</h2>
+<p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডারের তথ্য পাঠান।</p>
+<p>ডেলিভারি চার্জ: ঢাকার ভিতরে ৳৭০ | ঢাকার বাইরে ৳১৩০</p>
+<p>Business Hours: সকাল ৯টা – রাত ১০টা</p>
 </section>
 </main>
-
 <footer>© Smart Fashion &amp; Gadgets</footer>
-
 <div class="modal hidden" id="checkoutModal">
-  <div class="modalbox">
-    <h2>অর্ডারের তথ্য</h2>
-    <input id="customerName" placeholder="আপনার নাম">
-    <input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর">
-    <textarea id="customerAddress" rows="3" placeholder="সম্পূর্ণ ঠিকানা"></textarea>
-    <p class="status">এই পেজের চেকআউটটি এখন ডেমো। অর্ডার পাঠানোর API সংযুক্ত না থাকলে অর্ডার জমা হবে না।</p>
-    <div class="actions"><button id="sendOrderBtn">অর্ডার পাঠান</button><button class="secondary" id="closeCheckoutBtn">বন্ধ</button></div>
-    <p id="orderMessage" class="status"></p>
-  </div>
-</div>
-
+<div class="modalbox">
+<h2>অর্ডারের তথ্য</h2>
+<input id="customerName" placeholder="আপনার নাম">
+<input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর">
+<textarea id="customerAddress" rows="3" placeholder="সম্পূর্ণ ঠিকানা"></textarea>
+<p class="status">এই পেজের চেকআউটটি এখন ডেমো। অর্ডার API এখনো সংযুক্ত করা হয়নি।</p>
+<div class="actions"><button id="sendOrderBtn">অর্ডার পাঠান</button><button class="secondary" id="closeCheckoutBtn">বন্ধ</button></div>
+<p id="orderMessage" class="status"></p>
+</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-/* Firebase web config: public client settings. Never put service-account private keys here. */
 const firebaseConfig = {
   apiKey: "AIzaSyA5OwM63Iuk1N06JVNL9yK-6zbrqKNEK28",
   authDomain: "rafi-website.firebaseapp.com",
@@ -141,69 +125,143 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const API_BASE = "https://smart-fashion-backend.onrender.com";
 const $ = id => document.getElementById(id);
-
-const demoProducts = [
- {id:"demo-001",name:"Wireless Headphone",price:850,category:"Gadgets",description:"Wireless Headphone",image:"",inStock:true},
- {id:"demo-002",name:"Classic Watch",price:1200,category:"Fashion",description:"Classic Watch",image:"",inStock:true}
-];
 let products = [], cart = [], category = "সব";
 
-function esc(v){return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function money(n){return "৳"+Number(n||0).toLocaleString("en-US");}
+
+function getProductImage(p){
+  let img = p.image || p.imageUrl || p.image_url || p.thumbnail ||
+    p.featuredImage || p.featured_image || "";
+  if(!img && Array.isArray(p.images)) img = p.images[0] || "";
+  if(!img && Array.isArray(p.media)) img = p.media[0] || "";
+  if(typeof img === "object" && img !== null)
+    img = img.url || img.src || img.imageUrl || img.path || "";
+  return typeof img === "string" ? img : "";
+}
+function getCategory(p){
+  let cat = p.category || p.categories || "Gadgets";
+  if(Array.isArray(cat)) cat = cat[0] || "Gadgets";
+  if(typeof cat === "object" && cat !== null)
+    cat = cat.name || cat.title || "Gadgets";
+  return String(cat);
+}
+
 async function loadProducts(){
   $("loading").classList.remove("hidden");
+  $("loading").textContent = "Business Koro থেকে পণ্য লোড হচ্ছে...";
+  $("productsList").innerHTML = "";
   try{
-    const r=await fetch(API_BASE+"/api/products");
-    if(!r.ok) throw new Error("API response "+r.status);
-    const data=await r.json();
-    const rows=Array.isArray(data)?data:(data.products||[]);
-    products=rows.map(p=>({
-      ...p,id:String(p.id??p._id??""),name:String(p.name??p.title??"পণ্য"),
-      price:Number(p.price??p.suggestedPrice??0),category:p.category??"Gadgets",
-      description:p.description??"",image:p.image??(Array.isArray(p.images)?p.images[0]:""),
-      inStock:p.inStock!==false
+    const response = await fetch(API_BASE + "/api/products");
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error || "API Error: " + response.status);
+
+    let rows = [];
+    if(Array.isArray(result)) rows = result;
+    else if(Array.isArray(result.data)) rows = result.data;
+    else if(Array.isArray(result.products)) rows = result.products;
+    else if(result.data && Array.isArray(result.data.products)) rows = result.data.products;
+
+    if(!rows.length){
+      products = [];
+      $("loading").textContent = "Business Koro-তে কোনো পণ্য পাওয়া যায়নি।";
+      $("empty").classList.remove("hidden");
+      renderCart();
+      return;
+    }
+
+    products = rows.map(p=>({
+      ...p,
+      id: String(p.id ?? p._id ?? p.productId ?? p.product_id ?? ""),
+      name: String(p.name ?? p.title ?? p.productName ?? "পণ্য"),
+      price: Number(p.price ?? p.suggestedPrice ?? p.sellingPrice ?? 0),
+      category: getCategory(p),
+      description: String(p.description ?? p.shortDescription ?? ""),
+      image: getProductImage(p),
+      inStock: p.inStock !== false && p.isAvailable !== false && p.stock !== 0
     }));
-    if(!products.length) products=demoProducts;
-  }catch(e){
-    console.warn("Products API unavailable; showing demo items.",e);
-    products=demoProducts;
-    $("loading").textContent="সার্ভার থেকে পণ্য আনা যায়নি—নিচে ডেমো পণ্য দেখানো হচ্ছে।";
+
+    $("loading").classList.add("hidden");
+    renderProducts();
+    renderCart();
+    if(auth.currentUser && auth.currentUser.emailVerified)
+      renderAdminProducts(auth.currentUser);
+  }catch(error){
+    console.error("Products loading error:",error);
+    products = [];
+    $("loading").textContent = "পণ্য লোড হয়নি: " + error.message;
+    $("empty").classList.remove("hidden");
+    renderProducts();
+    renderCart();
   }
-  $("loading").classList.add("hidden");
-  renderProducts();renderCart();
 }
+
 function renderProducts(){
-  const q=$("search").value.trim().toLowerCase();
-  let rows=products.filter(p=>(category==="সব"||p.category===category)&&p.name.toLowerCase().includes(q));
-  if($("sort").value==="low") rows.sort((a,b)=>a.price-b.price);
-  if($("sort").value==="high") rows.sort((a,b)=>b.price-a.price);
-  $("productsList").innerHTML=rows.map((p,i)=>`
+  const q = $("search").value.trim().toLowerCase();
+  let rows = products.filter(p=>{
+    const matchesCategory = category === "সব" ||
+      p.category.toLowerCase().includes(category.toLowerCase());
+    const matchesSearch = p.name.toLowerCase().includes(q);
+    return matchesCategory && matchesSearch;
+  });
+  if($("sort").value === "low") rows.sort((a,b)=>a.price-b.price);
+  if($("sort").value === "high") rows.sort((a,b)=>b.price-a.price);
+
+  $("productsList").innerHTML = rows.map((p,i)=>`
     <article class="product">
-      <img src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/600x400?text=Product'">
-      <div class="info"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description)}</div>
-      <div class="price">${money(p.price)}</div>
-      <div class="${p.inStock?"stock":"stock out"}">${p.inStock?"স্টকে আছে":"স্টক নেই"}</div>
-      <button data-add="${i}" ${p.inStock?"":"disabled"}>কার্টে যোগ করুন</button></div>
+      <img src="${esc(p.image || "https://placehold.co/600x400?text=Product")}"
+        alt="${esc(p.name)}"
+        onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Product'">
+      <div class="info">
+        <h3>${esc(p.name)}</h3>
+        <div class="desc">${esc(p.description)}</div>
+        <div class="price">${money(p.price)}</div>
+        <div class="${p.inStock ? "stock" : "stock out"}">${p.inStock ? "স্টকে আছে" : "স্টক নেই"}</div>
+        <button data-add="${i}" ${p.inStock ? "" : "disabled"}>কার্টে যোগ করুন</button>
+      </div>
     </article>`).join("");
-  $("empty").classList.toggle("hidden",rows.length!==0);
-  $("productsList").querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addToCart(rows[Number(b.dataset.add)].id)));
+
+  $("empty").classList.toggle("hidden",rows.length !== 0);
+  $("productsList").querySelectorAll("[data-add]").forEach(b=>{
+    b.addEventListener("click",()=>addToCart(rows[Number(b.dataset.add)].id));
+  });
 }
+
 function addToCart(id){
-  const p=products.find(x=>x.id===id);if(!p||!p.inStock)return;
-  const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...p,qty:1});
+  const p = products.find(x=>x.id===id);
+  if(!p || !p.inStock) return;
+  const item = cart.find(x=>x.id===id);
+  if(item) item.qty++;
+  else cart.push({...p,qty:1});
   renderCart();
 }
 function renderCart(){
-  if(!cart.length){$("cartItems").textContent="কার্ট খালি।";$("cartTotal").textContent="মোট: ৳০";return;}
-  $("cartItems").innerHTML=cart.map((p,i)=>`<div class="cart-row"><span>${esc(p.name)} × ${p.qty}<br>${money(p.price*p.qty)}</span><button class="danger" data-remove="${i}">বাদ দিন</button></div>`).join("");
-  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{cart.splice(Number(b.dataset.remove),1);renderCart();}));
-  $("cartTotal").textContent="মোট: "+money(cart.reduce((s,p)=>s+p.price*p.qty,0));
+  if(!cart.length){
+    $("cartItems").textContent = "কার্ট খালি।";
+    $("cartTotal").textContent = "মোট: ৳০";
+    return;
+  }
+  $("cartItems").innerHTML = cart.map((p,i)=>`
+    <div class="cart-row"><span>${esc(p.name)} × ${p.qty}<br>${money(p.price*p.qty)}</span>
+    <button class="danger" data-remove="${i}">বাদ দিন</button></div>`).join("");
+  $("cartItems").querySelectorAll("[data-remove]").forEach(b=>{
+    b.addEventListener("click",()=>{cart.splice(Number(b.dataset.remove),1);renderCart();});
+  });
+  $("cartTotal").textContent = "মোট: " +
+    money(cart.reduce((s,p)=>s+p.price*p.qty,0));
 }
+
 $("search").addEventListener("input",renderProducts);
 $("sort").addEventListener("change",renderProducts);
-document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{
-  category=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));renderProducts();
-}));
+document.querySelectorAll("[data-cat]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    category = b.dataset.cat;
+    document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));
+    renderProducts();
+  });
+});
 
 $("checkoutBtn").addEventListener("click",()=>{
   if(!cart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}
@@ -211,59 +269,94 @@ $("checkoutBtn").addEventListener("click",()=>{
 });
 $("closeCheckoutBtn").addEventListener("click",()=>$("checkoutModal").classList.add("hidden"));
 $("sendOrderBtn").addEventListener("click",()=>{
-  $("orderMessage").textContent="এই ZIP-এর index.html-এ বাস্তব অর্ডার API এখনো সংযুক্ত করা হয়নি। অর্ডার পাঠানো হয়নি।";
+  $("orderMessage").textContent =
+    "বাস্তব অর্ডার API এখনো সংযুক্ত করা হয়নি। অর্ডার পাঠানো হয়নি।";
 });
 
 async function adminLogin(){
-  $("adminMessage").textContent="";
+  $("adminMessage").textContent = "";
   try{
-    const cred=await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+    const cred = await auth.signInWithEmailAndPassword(
+      $("email").value.trim(),$("password").value
+    );
     await cred.user.reload();
     if(!cred.user.emailVerified){
-      $("adminMessage").textContent="আগে Gmail verification সম্পন্ন করুন।";
-      await auth.signOut();return;
+      $("adminMessage").textContent = "আগে Gmail verification সম্পন্ন করুন।";
+      await auth.signOut();
+      return;
     }
-    $("adminMessage").textContent="লগইন হয়েছে। সার্ভারের অনুমোদন যাচাই প্রয়োজন।";
-  }catch(e){$("adminMessage").textContent="Login হয়নি: "+e.message;}
+  }catch(e){
+    $("adminMessage").textContent = "Login হয়নি: " + e.message;
+  }
 }
 $("loginBtn").addEventListener("click",adminLogin);
+
 $("verifyBtn").addEventListener("click",async()=>{
   try{
-    const c=await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);
+    const c = await auth.signInWithEmailAndPassword(
+      $("email").value.trim(),$("password").value
+    );
     await c.user.sendEmailVerification();
-    $("adminMessage").textContent="Verification email পাঠানো হয়েছে। Gmail দেখুন।";
+    $("adminMessage").textContent = "Verification email পাঠানো হয়েছে। Gmail দেখুন।";
     await auth.signOut();
-  }catch(e){$("adminMessage").textContent="Verification email পাঠানো যায়নি: "+e.message;}
+  }catch(e){
+    $("adminMessage").textContent = "Verification email পাঠানো যায়নি: " + e.message;
+  }
 });
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
+
 auth.onAuthStateChanged(async user=>{
-  const verified=!!(user&&user.emailVerified);
+  const verified = !!(user && user.emailVerified);
   $("loginArea").classList.toggle("hidden",verified);
   $("adminArea").classList.toggle("hidden",!verified);
-  if(!verified)return;
-  $("adminEmail").textContent="লগইন: "+user.email;
-  await renderAdminProducts(user);
+  if(!verified) return;
+  $("adminEmail").textContent = "লগইন: " + user.email;
+  if(products.length) await renderAdminProducts(user);
 });
+
 async function renderAdminProducts(user){
-  $("adminProducts").innerHTML=products.map((p,i)=>`
-    <div class="admin-product"><b>${esc(p.name)}</b><p>বর্তমান দাম: ${money(p.price)}</p>
-    <input type="number" min="0" step="1" id="newprice-${i}" value="${Number(p.price)}">
-    <button data-save="${i}">দাম সংরক্ষণ</button></div>`).join("");
-  $("adminProducts").querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>savePrice(Number(b.dataset.save),user)));
+  $("adminProducts").innerHTML = products.map((p,i)=>`
+    <div class="admin-product">
+      <b>${esc(p.name)}</b><p>বর্তমান দাম: ${money(p.price)}</p>
+      <input type="number" min="0" step="1" id="newprice-${i}" value="${Number(p.price)}">
+      <button data-save="${i}">দাম সংরক্ষণ</button>
+    </div>`).join("");
+  $("adminProducts").querySelectorAll("[data-save]").forEach(b=>{
+    b.addEventListener("click",()=>savePrice(Number(b.dataset.save),user));
+  });
 }
+
 async function savePrice(i,user){
-  const p=products[i],newPrice=Number($("newprice-"+i).value);
-  if(!Number.isFinite(newPrice)||newPrice<0){$("adminMessage").textContent="সঠিক দাম লিখুন।";return;}
+  const p = products[i];
+  const newPrice = Number($("newprice-"+i).value);
+  if(!Number.isFinite(newPrice) || newPrice < 0){
+    $("adminMessage").textContent = "সঠিক দাম লিখুন।";
+    return;
+  }
   try{
-    const token=await user.getIdToken(true);
-    const r=await fetch(API_BASE+"/api/products/"+encodeURIComponent(p.id)+"/price",{
-      method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-      body:JSON.stringify({price:newPrice})
-    });
-    if(!r.ok)throw new Error("Backend rejected request ("+r.status+"). Backend admin route/permission check নিশ্চিত করুন।");
-    p.price=newPrice;renderProducts();await renderAdminProducts(user);
-    $("adminMessage").textContent="দাম আপডেটের অনুরোধ সফল হয়েছে।";
-  }catch(e){$("adminMessage").textContent="দাম পরিবর্তন হয়নি: "+e.message;}
+    const token = await user.getIdToken(true);
+    const response = await fetch(
+      API_BASE + "/api/products/" + encodeURIComponent(p.id) + "/price",
+      {
+        method:"PATCH",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + token
+        },
+        body:JSON.stringify({price:newPrice})
+      }
+    );
+    const result = await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(
+      result.error || "Backend rejected request ("+response.status+")"
+    );
+    p.price = newPrice;
+    renderProducts();
+    await renderAdminProducts(user);
+    $("adminMessage").textContent = "দাম আপডেট সফল হয়েছে।";
+  }catch(e){
+    $("adminMessage").textContent = "দাম পরিবর্তন হয়নি: " + e.message;
+  }
 }
 loadProducts();
 </script>
