@@ -1,16 +1,9 @@
-
 {
-  "name": "smart-fashion-gadgets-demo-api",
+  "name": "smart-fashion-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Smart Fashion & Gadgets secure backend",
+  "description": "Firebase protected admin and Business Koro proxy backend",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "firebase-admin": "^13.5.0"
-  }
+  "scripts": {"start":"node server.js"},
+  "dependencies": {"cors":"^2.8.5","express":"^4.21.2","firebase-admin":"^13.5.0"}
 }
