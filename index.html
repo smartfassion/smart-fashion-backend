@@ -32,11 +32,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .product img{width:100%;height:190px;object-fit:cover;background:#e9edf2}
 .info{padding:14px}
 .info h3{margin:0 0 8px}
-.desc{color:var(--muted);font-size:13px;min-height:32px}
+.desc{color:var(--muted);font-size:13px;line-height:1.55;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.desc.expanded{display:block;-webkit-line-clamp:unset;overflow:visible}
+.desc-toggle{display:inline-block;width:auto!important;margin:7px 0 0!important;padding:0!important;background:transparent!important;color:var(--brand)!important;font-size:13px;text-align:left}
 .price{font-size:19px;font-weight:700;color:var(--brand);margin:12px 0}
 .stock{font-size:12px;color:#17834c}
 .out{color:#c33}
-.info button{width:100%;margin-top:10px}
+.info button:not(.desc-toggle){width:100%;margin-top:10px}
 .panel{padding:18px;margin:22px 0}
 .status{font-size:13px;color:var(--muted);margin:10px 0}
 .cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
@@ -216,12 +218,26 @@ function renderProducts(){
         onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=Product'">
       <div class="info">
         <h3>${esc(p.name)}</h3>
-        <div class="desc">${esc(p.description)}</div>
+        <div class="desc" data-desc="${i}">${esc(p.description)}</div>
+        <button type="button" class="desc-toggle hidden" data-desc-toggle="${i}">আরও দেখুন</button>
         <div class="price">${money(p.price)}</div>
         <div class="${p.inStock ? "stock" : "stock out"}">${p.inStock ? "স্টকে আছে" : "স্টক নেই"}</div>
         <button data-add="${i}" ${p.inStock ? "" : "disabled"}>কার্টে যোগ করুন</button>
       </div>
     </article>`).join("");
+
+  // চার লাইনের বেশি বিবরণ থাকলেই "আরও দেখুন" দেখাবে।
+  $("productsList").querySelectorAll("[data-desc]").forEach(desc=>{
+    const toggle = $("productsList").querySelector(`[data-desc-toggle="${desc.dataset.desc}"]`);
+    if(desc.scrollHeight > desc.clientHeight + 2) toggle.classList.remove("hidden");
+  });
+  $("productsList").querySelectorAll("[data-desc-toggle]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const desc = $("productsList").querySelector(`[data-desc="${b.dataset.descToggle}"]`);
+      const expanded = desc.classList.toggle("expanded");
+      b.textContent = expanded ? "কম দেখুন" : "আরও দেখুন";
+    });
+  });
 
   $("empty").classList.toggle("hidden",rows.length !== 0);
   $("productsList").querySelectorAll("[data-add]").forEach(b=>{
