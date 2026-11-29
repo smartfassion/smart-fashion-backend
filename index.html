@@ -40,7 +40,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .out{color:#c33}
 .info button:not(.desc-toggle){width:100%;margin-top:10px}
 .panel{padding:18px;margin:22px 0}
-.status{font-size:13px;color:var(--muted);margin:10px 0}
+.status{font-size:13px;color:var(--muted);margin:10px 0;overflow-wrap:anywhere}
 .cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
 .total{font-weight:700;font-size:19px;margin:14px 0}
 .secondary{background:#475569}
@@ -52,6 +52,7 @@ footer{margin-top:40px;background:var(--dark);color:#fff;text-align:center;paddi
 .modalbox input,.modalbox textarea{margin-bottom:10px}
 .admin-product{border-top:1px solid #eee;padding:12px 0}
 .admin-product input{max-width:150px}
+#loginArea .actions button{flex:1}
 @media(max-width:760px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.products{grid-template-columns:1fr}.product img{height:210px}.head{justify-content:center}}
 </style>
@@ -81,17 +82,21 @@ footer{margin-top:40px;background:var(--dark);color:#fff;text-align:center;paddi
 <div class="total" id="cartTotal">মোট: ৳০</div><button id="checkoutBtn">অর্ডারের তথ্য দিন</button>
 </section>
 <section class="panel" id="admin">
-<h2>Admin Panel</h2><p class="status">অনুমোদিত Admin Gmail দিয়ে লগইন করুন।</p>
+<h2>Admin Panel</h2><p class="status">অনুমোদিত Admin Gmail দিয়ে লগইন করুন। Password মনে না থাকলে Forgot Password ব্যবহার করুন।</p>
 <div id="loginArea">
 <input id="email" type="email" placeholder="Admin Gmail" autocomplete="username">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
-<div class="actions"><button id="loginBtn">Login</button><button id="verifyBtn">Verification Email</button></div>
+<input id="password" type="password" placeholder="Firebase Password" autocomplete="current-password">
+<div class="actions">
+<button id="loginBtn">Login</button>
+<button id="resetPasswordBtn" class="secondary">Forgot Password?</button>
+</div>
+<div class="actions"><button id="verifyBtn" class="secondary">Verification Email পাঠান</button></div>
 </div>
 <div id="adminArea" class="hidden">
 <p id="adminEmail" class="status"></p><button class="danger" id="logoutBtn">Logout</button>
 <h3>পণ্যের দাম পরিবর্তন</h3><div id="adminProducts"></div>
 </div>
-<p id="adminMessage" class="status"></p>
+<p id="adminMessage" class="status" role="status" aria-live="polite"></p>
 </section>
 <section class="panel">
 <h2>আমাদের সম্পর্কে</h2>
@@ -123,7 +128,7 @@ const firebaseConfig = {
   appId: "1:413373972853:web:564f3aabe9937b6f9f933c",
   measurementId: "G-RYFDLGP15F"
 };
-firebase.initializeApp(firebaseConfig);
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const API_BASE = "https://smart-fashion-backend.onrender.com";
 const $ = id => document.getElementById(id);
@@ -226,10 +231,9 @@ function renderProducts(){
       </div>
     </article>`).join("");
 
-  // চার লাইনের বেশি বিবরণ থাকলেই "আরও দেখুন" দেখাবে।
   $("productsList").querySelectorAll("[data-desc]").forEach(desc=>{
     const toggle = $("productsList").querySelector(`[data-desc-toggle="${desc.dataset.desc}"]`);
-    if(desc.scrollHeight > desc.clientHeight + 2) toggle.classList.remove("hidden");
+    if(toggle && desc.scrollHeight > desc.clientHeight + 2) toggle.classList.remove("hidden");
   });
   $("productsList").querySelectorAll("[data-desc-toggle]").forEach(b=>{
     b.addEventListener("click",()=>{
@@ -289,36 +293,78 @@ $("sendOrderBtn").addEventListener("click",()=>{
     "বাস্তব অর্ডার API এখনো সংযুক্ত করা হয়নি। অর্ডার পাঠানো হয়নি।";
 });
 
+/* Admin login */
 async function adminLogin(){
   $("adminMessage").textContent = "";
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if(!email || !password){
+    $("adminMessage").textContent = "Admin Gmail ও Password লিখুন।";
+    return;
+  }
   try{
-    const cred = await auth.signInWithEmailAndPassword(
-      $("email").value.trim(),$("password").value
-    );
+    const cred = await auth.signInWithEmailAndPassword(email,password);
     await cred.user.reload();
     if(!cred.user.emailVerified){
-      $("adminMessage").textContent = "আগে Gmail verification সম্পন্ন করুন।";
+      $("adminMessage").textContent = "Gmail এখনো verify হয়নি। Verification Email বাটন ব্যবহার করুন।";
       await auth.signOut();
       return;
     }
+    $("adminMessage").textContent = "Login সফল।";
   }catch(e){
-    $("adminMessage").textContent = "Login হয়নি: " + e.message;
+    $("adminMessage").textContent = firebaseErrorMessage(e);
   }
+}
+function firebaseErrorMessage(e){
+  const code = e && e.code ? e.code : "";
+  if(code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found")
+    return "Gmail অথবা Password সঠিক নয়। Password মনে না থাকলে Forgot Password চাপুন।";
+  if(code === "auth/invalid-email") return "সঠিক Gmail address লিখুন।";
+  if(code === "auth/too-many-requests") return "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।";
+  if(code === "auth/network-request-failed") return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+  if(code === "auth/operation-not-allowed") return "Firebase Console-এ Email/Password sign-in চালু আছে কি না দেখুন।";
+  return "সমস্যা হয়েছে: " + (e.message || code || "Unknown error");
 }
 $("loginBtn").addEventListener("click",adminLogin);
 
-$("verifyBtn").addEventListener("click",async()=>{
+/* Password reset: পুরোনো password ছাড়াই Gmail-এ reset link পাঠায় */
+$("resetPasswordBtn").addEventListener("click",async()=>{
+  const email = $("email").value.trim();
+  if(!email){
+    $("adminMessage").textContent = "আগে Admin Gmail লিখুন, তারপর Forgot Password চাপুন।";
+    $("email").focus();
+    return;
+  }
   try{
-    const c = await auth.signInWithEmailAndPassword(
-      $("email").value.trim(),$("password").value
-    );
-    await c.user.sendEmailVerification();
-    $("adminMessage").textContent = "Verification email পাঠানো হয়েছে। Gmail দেখুন।";
-    await auth.signOut();
+    await auth.sendPasswordResetEmail(email);
+    $("adminMessage").textContent = "Password Reset link পাঠানো হয়েছে। Gmail Inbox ও Spam folder দেখুন।";
   }catch(e){
-    $("adminMessage").textContent = "Verification email পাঠানো যায়নি: " + e.message;
+    $("adminMessage").textContent = firebaseErrorMessage(e);
   }
 });
+
+/* Verification email: বর্তমান password দিয়ে sign-in করতে হবে */
+$("verifyBtn").addEventListener("click",async()=>{
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if(!email || !password){
+    $("adminMessage").textContent = "Verification পাঠাতে Admin Gmail ও বর্তমান Password লিখুন। Password ভুলে গেলে আগে Forgot Password ব্যবহার করুন।";
+    return;
+  }
+  try{
+    const c = await auth.signInWithEmailAndPassword(email,password);
+    if(c.user.emailVerified){
+      $("adminMessage").textContent = "এই Gmail আগেই verified আছে। Login বাটন চাপুন।";
+    }else{
+      await c.user.sendEmailVerification();
+      $("adminMessage").textContent = "Verification email পাঠানো হয়েছে। Gmail Inbox ও Spam folder দেখুন।";
+    }
+    await auth.signOut();
+  }catch(e){
+    $("adminMessage").textContent = firebaseErrorMessage(e);
+  }
+});
+
 $("logoutBtn").addEventListener("click",()=>auth.signOut());
 
 auth.onAuthStateChanged(async user=>{
@@ -363,9 +409,7 @@ async function savePrice(i,user){
       }
     );
     const result = await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(
-      result.error || "Backend rejected request ("+response.status+")"
-    );
+    if(!response.ok) throw new Error(result.error || "Backend rejected request ("+response.status+")");
     p.price = newPrice;
     renderProducts();
     await renderAdminProducts(user);
