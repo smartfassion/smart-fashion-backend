@@ -32,7 +32,7 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 <main class="wrap">
 <section id="products"><h2>✨ আমাদের পণ্য</h2><div class="toolbar"><input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..."><select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select></div>
 <div class="chips"><button class="active" data-cat="সব">সব পণ্য</button><button data-cat="Fashion">Fashion</button><button data-cat="Gadgets">Gadgets</button></div>
-<p class="status" id="loading">পণ্য লোড হচ্ছে...</p><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
+<p class="status" id="loading">পণ্য লোড হচ্ছে...</p><button type="button" class="secondary" id="retryProductsBtn" onclick="loadProducts()">পণ্য আবার লোড করুন</button><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
 <section class="panel" id="cart"><h2>🛒 আমার কার্ট</h2><div id="cartItems">কার্ট খালি।</div><div class="total" id="cartTotal">পণ্যের মোট: ৳০</div><button id="checkoutBtn">অর্ডার করতে এগিয়ে যান</button></section>
 <section class="panel" id="admin"><h2>🔐 Admin Panel</h2><p class="status">শুধু অনুমোদিত ও verified Admin Gmail দিয়ে লগইন করুন।</p>
 <div id="loginArea"><input id="email" type="email" placeholder="Admin Gmail" autocomplete="username"><input id="password" type="password" placeholder="Firebase Password" autocomplete="current-password" style="margin-top:9px"><div class="actions"><button id="loginBtn">Gmail Login</button><button id="resetPasswordBtn" class="secondary">Forgot Password</button><button id="verifyBtn" class="secondary">Verification Email</button></div></div>
@@ -49,7 +49,7 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 <div class="field"><label for="division">বিভাগ *</label><select id="division"><option value="">বিভাগ নির্বাচন</option></select></div>
 <div class="field"><label for="district">জেলা *</label><select id="district" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select></div>
 <div class="field"><label for="thana">উপজেলা / থানা *</label><select id="thana" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
-<div class="field"><label for="deliveryArea">ডেলিভারি জোন *</label><select id="deliveryArea"><option value="">আগে ঠিকানা নির্বাচন করুন</option><option value="inside_dhaka">ঢাকা সিটির ভেতরে — ৳৭০</option><option value="outside_dhaka">ঢাকা সিটির বাইরে — ৳১৩০</option></select><p class="hint">ঠিকানা অনুযায়ী জোন নির্বাচন করুন। ঢাকা জেলা হলেই ৳৭০ নয়।</p></div>
+<div class="field"><label for="deliveryArea">ডেলিভারি জোন *</label><select id="deliveryArea" disabled><option value="">ঠিকানা অনুযায়ী স্বয়ংক্রিয়ভাবে নির্ধারিত হবে</option><option value="inside_dhaka">ঢাকা সিটির ভেতরে — ৳৭০</option><option value="outside_dhaka">ঢাকা সিটির বাইরে — ৳১৩০</option></select><p class="hint">জেলা, উপজেলা/থানা ও এলাকা নির্বাচন/লিখলে চার্জ নিজে থেকে নির্ধারিত হবে। ঢাকা জেলা হলেই ৳৭০ নয়।</p></div>
 <div class="field"><label for="area">এলাকা / গ্রাম / মহল্লা *</label><input id="area" maxlength="120" placeholder="যেমন: উত্তরা সেক্টর ৭ / কালিয়াকৈর"></div>
 <div class="field full"><label for="customerAddress">বাড়ি, রোড, ব্লক ও বিস্তারিত ঠিকানা *</label><textarea id="customerAddress" rows="2" maxlength="500" placeholder="বাড়ি/রোড/গ্রাম এবং চেনার মতো ঠিকানা"></textarea></div>
 <div class="field full"><label for="instructions">বিশেষ নির্দেশনা (ঐচ্ছিক)</label><input id="instructions" maxlength="150" placeholder="ডেলিভারির জন্য অতিরিক্ত তথ্য"></div>
@@ -70,14 +70,57 @@ function money(n){return "৳"+Number(n||0).toLocaleString("en-US");}
 function productImage(p){let x=p.image||p.imageUrl||p.image_url||p.thumbnail||p.featuredImage||p.featured_image||"";if(!x&&Array.isArray(p.images))x=p.images[0]||"";if(typeof x==="object"&&x)x=x.url||x.src||"";return typeof x==="string"?x:"";}
 function productCategory(p){let x=p.category||p.categories||"Gadgets";if(Array.isArray(x))x=x[0]||"Gadgets";if(typeof x==="object"&&x)x=x.name||x.title||"Gadgets";return String(x);}
 async function loadProducts(){
+ $("loading").classList.remove("hidden");
+ $("retryProductsBtn").classList.add("hidden");
+ $("empty").classList.add("hidden");
  $("loading").textContent="Business Koro থেকে পণ্য লোড হচ্ছে...";
- try{const r=await fetch(API_BASE+"/api/products");const data=await r.json();if(!r.ok)throw Error(data.message||"API "+r.status);
- let rows=Array.isArray(data)?data:Array.isArray(data.data)?data.data:Array.isArray(data.products)?data.products:data.data?.products||[];
- products=rows.map(p=>({...p,id:String(p.id??p._id??p.productId??p.product_id??""),name:String(p.name??p.title??p.productName??"পণ্য"),price:Number(p.price??p.suggestedPrice??p.sellingPrice??0),category:productCategory(p),description:String(p.description??p.shortDescription??""),image:productImage(p),inStock:p.inStock!==false&&p.isAvailable!==false&&p.stock!==0}));
- $("loading").classList.add("hidden");renderProducts();renderCart();
- if(auth.currentUser)await refreshAdmin(auth.currentUser);
- if(!rows.length){$("loading").classList.remove("hidden");$("loading").textContent="এখন কোনো পণ্য পাওয়া যায়নি।"}
- }catch(e){$("loading").textContent="পণ্য লোড হয়নি: "+e.message;$("empty").classList.remove("hidden");}
+ $("productsList").innerHTML="";
+ try{
+  const r=await fetch(API_BASE+"/api/products",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok)throw Error(data?.message||("Products API HTTP "+r.status));
+  if(!data)throw Error("Backend থেকে সঠিক JSON পাওয়া যায়নি।");
+  if(data.success===false)throw Error(data.message||"Backend পণ্য দিতে পারেনি।");
+
+  let rows=[];
+  if(Array.isArray(data)) rows=data;
+  else if(Array.isArray(data.data)) rows=data.data;
+  else if(Array.isArray(data.products)) rows=data.products;
+  else if(Array.isArray(data.items)) rows=data.items;
+  else if(Array.isArray(data.data?.products)) rows=data.data.products;
+  else if(Array.isArray(data.data?.items)) rows=data.data.items;
+  else if(Array.isArray(data.result?.products)) rows=data.result.products;
+
+  if(!rows.length)throw Error("API সফল হয়েছে, কিন্তু পণ্যের তালিকা খালি বা অচেনা ফরম্যাটে এসেছে।");
+
+  products=rows.map(p=>{
+   const rawId=p.id??p._id??p.productId??p.product_id??p.uuid??"";
+   const rawName=p.name??p.title??p.productName??p.product_name??p.productTitle??"পণ্য";
+   let image=p.image??p.imageUrl??p.image_url??p.thumbnail??p.featuredImage??p.featured_image??p.photo??"";
+   if(!image&&Array.isArray(p.images))image=p.images[0]||"";
+   if(typeof image==="object"&&image)image=image.url??image.src??image.path??"";
+   if(typeof image!=="string")image="";
+   let cat=p.category??p.categories??p.categoryName??p.category_name??"Gadgets";
+   if(Array.isArray(cat))cat=cat[0]||"Gadgets";
+   if(typeof cat==="object"&&cat)cat=cat.name??cat.title??"Gadgets";
+   const price=Number(p.price??p.suggestedPrice??p.suggested_price??p.sellingPrice??p.selling_price??p.salePrice??0);
+   const stockValue=p.inStock??p.in_stock??p.isAvailable??p.is_available??(p.stock!==undefined?p.stock:undefined);
+   const inStock=stockValue===undefined?true:!(stockValue===false||stockValue===0||stockValue==="0"||String(stockValue).toLowerCase()==="false"||String(stockValue).toLowerCase()==="out_of_stock");
+   return {...p,id:String(rawId),name:String(rawName),price:Number.isFinite(price)?price:0,category:String(cat),description:String(p.description??p.shortDescription??p.short_description??p.details??""),image,inStock};
+  }).filter(p=>p.id);
+
+  if(!products.length)throw Error("পণ্য এসেছে, কিন্তু কোনো পণ্যের ID পাওয়া যায়নি।");
+  $("loading").classList.add("hidden");
+  $("retryProductsBtn").classList.add("hidden");
+  renderProducts();
+  renderCart();
+  if(auth.currentUser)await refreshAdmin(auth.currentUser);
+ }catch(e){
+  console.error("Frontend product loading error:",e);
+  $("loading").textContent="পণ্য লোড হয়নি: "+(e.message||"অজানা সমস্যা");
+  $("retryProductsBtn").classList.remove("hidden");
+  $("empty").classList.add("hidden");
+ }
 }
 function renderProducts(){
  const q=$("search").value.trim().toLowerCase();let rows=products.filter(p=>(category==="সব"||p.category.toLowerCase().includes(category.toLowerCase()))&&p.name.toLowerCase().includes(q));
