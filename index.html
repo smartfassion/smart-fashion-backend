@@ -96,8 +96,8 @@ async function loadProducts(){
 function renderProducts(){
  const q=$("search").value.trim().toLowerCase();let rows=products.filter(p=>(category==="সব"||p.category.toLowerCase().includes(category.toLowerCase()))&&p.name.toLowerCase().includes(q));
  if($("sort").value==="low")rows.sort((a,b)=>a.price-b.price);if($("sort").value==="high")rows.sort((a,b)=>b.price-a.price);
- $("productsList").innerHTML=rows.map((p,i)=>`<article class="product"><img src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/600x400?text=Product'"><div class="info"><h3>${esc(p.name)}</h3><p class="desc">${esc(p.description)}</p><div class="price">${money(p.price)}</div><div class="${p.inStock?"stock":"stock out"}">${p.inStock?"স্টকে আছে":"স্টক নেই"}</div><button data-add="${i}" ${p.inStock?"":"disabled"}>কার্টে যোগ করুন</button></div></article>`).join("");
- $("empty").classList.toggle("hidden",rows.length>0);$("productsList").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addCart(rows[+b.dataset.add].id));
+ $("productsList").innerHTML=rows.map((p,i)=>`<article class="product"><img src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/600x400?text=Product'"><div class="info"><h3>${esc(p.name)}</h3><p class="desc">${esc(p.description)}</p><div class="price">${money(p.price)}</div><div class="${p.inStock?"stock":"stock out"}">${p.inStock?"স্টকে আছে":"স্টক নেই"}</div><button data-order="${i}" ${p.inStock?"":"disabled"}>এখনই অর্ডার করুন →</button></div></article>`).join("");
+ $("empty").classList.toggle("hidden",rows.length>0);$("productsList").querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>orderNow(rows[+b.dataset.order].id));
 }
 function addCart(id){let p=products.find(x=>x.id===id);if(!p||!p.inStock)return;let x=cart.find(y=>y.id===id);if(x)x.qty++;else cart.push({...p,qty:1});renderCart();}
 function subtotal(){return cart.reduce((s,p)=>s+p.price*p.qty,0)}
@@ -119,7 +119,22 @@ function updateCheckoutTotal(){
  $("checkoutTotal").textContent="সর্বমোট: "+money(subtotal()+fee);
 }
 $("division").addEventListener("change",updateCheckoutTotal);$("deliveryArea").addEventListener("change",updateCheckoutTotal);
-$("checkoutBtn").onclick=()=>{if(!cart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}$("checkoutModal").classList.remove("hidden");$("checkoutItems").innerHTML=cart.map(p=>`<div>${esc(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</div>`).join("");updateCheckoutTotal();};
+function openCheckout(){
+ if(!cart.length){alert("আগে একটি পণ্য নির্বাচন করুন।");return;}
+ $("orderMessage").textContent="";
+ $("sendOrderBtn").classList.remove("hidden");
+ $("checkoutItems").innerHTML=cart.map(p=>`<div>${esc(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</div>`).join("");
+ $("checkoutModal").classList.remove("hidden");
+ updateCheckoutTotal();
+}
+function orderNow(id){
+ const p=products.find(x=>x.id===id);
+ if(!p||!p.inStock)return;
+ cart=[{...p,qty:1}];
+ renderCart();
+ openCheckout();
+}
+$("checkoutBtn").onclick=openCheckout;
 $("closeCheckoutBtn").onclick=()=>$("checkoutModal").classList.add("hidden");
 $("sendOrderBtn").onclick=async()=>{
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),division=$("division").value,district=$("district").value,thana=$("thana").value.trim(),area=$("area").value.trim(),address=$("customerAddress").value.trim(),notes=$("instructions").value.trim(),deliveryArea=$("deliveryArea").value;
