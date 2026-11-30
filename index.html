@@ -32,15 +32,18 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 <main class="wrap">
 <section id="products"><h2>✨ আমাদের পণ্য</h2><div class="toolbar"><input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..."><select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select></div>
 <div class="chips"><button class="active" data-cat="সব">সব পণ্য</button><button data-cat="Fashion">Fashion</button><button data-cat="Gadgets">Gadgets</button></div>
-<p class="status" id="loading">পণ্য লোড হচ্ছে...</p><button type="button" class="secondary" id="retryProductsBtn" onclick="loadProducts()">পণ্য আবার লোড করুন</button><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
+<p class="status" id="loading">পণ্য লোড হচ্ছে...</p><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
+
 <section class="panel" id="cart"><h2>🛒 আমার কার্ট</h2><div id="cartItems">কার্ট খালি।</div><div class="total" id="cartTotal">পণ্যের মোট: ৳০</div><button id="checkoutBtn">অর্ডার করতে এগিয়ে যান</button></section>
+
 <section class="panel" id="admin"><h2>🔐 Admin Panel</h2><p class="status">শুধু অনুমোদিত ও verified Admin Gmail দিয়ে লগইন করুন।</p>
 <div id="loginArea"><input id="email" type="email" placeholder="Admin Gmail" autocomplete="username"><input id="password" type="password" placeholder="Firebase Password" autocomplete="current-password" style="margin-top:9px"><div class="actions"><button id="loginBtn">Gmail Login</button><button id="resetPasswordBtn" class="secondary">Forgot Password</button><button id="verifyBtn" class="secondary">Verification Email</button></div></div>
 <div id="adminArea" class="hidden"><p id="adminEmail" class="status"></p><button class="danger" id="logoutBtn">Logout</button><h3>পণ্যের দাম পরিবর্তন</h3><div id="adminProducts"></div><hr style="border-color:var(--line);margin:22px 0"><h3>📦 কাস্টমার অর্ডার</h3><button id="reloadOrdersBtn" class="secondary">অর্ডার রিফ্রেশ</button><p id="ordersMessage" class="status"></p><div id="adminOrders"></div></div>
 <p id="adminMessage" class="status" role="status" aria-live="polite"></p></section>
-<section class="panel"><h2>আমাদের সম্পর্কে</h2><p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডার করুন।</p><p>ডেলিভারি চার্জ: ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><p class="status">ঢাকা সিটির বাইরে ঢাকা জেলার এলাকাতেও ৳১৩০ প্রযোজ্য।</p><p>Business Hours: সকাল ৯টা – রাত ১০টা</p><p class="status">অর্ডার: Cash on Delivery (COD)</p></section>
+<section class="panel"><h2>আমাদের সম্পর্কে</h2><p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডার করুন।</p><p>ডেলিভারি চার্জ: ঢাকার ভিতরে ৳৭০ | ঢাকার বাইরে ৳১৩০</p><p>Business Hours: সকাল ৯টা – রাত ১০টা</p><p class="status">অর্ডার: Cash on Delivery (COD)</p></section>
 </main>
 <footer>© Smart Fashion &amp; Gadgets</footer>
+
 <div class="modal hidden" id="checkoutModal"><div class="modalbox">
 <h2>🧾 অর্ডারের তথ্য</h2><p class="status">সঠিক তথ্য দিন। অর্ডার জমা হলে একটি Order ID দেখানো হবে।</p>
 <div class="formgrid">
@@ -49,14 +52,15 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 <div class="field"><label for="division">বিভাগ *</label><select id="division"><option value="">বিভাগ নির্বাচন</option></select></div>
 <div class="field"><label for="district">জেলা *</label><select id="district" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select></div>
 <div class="field"><label for="thana">উপজেলা / থানা *</label><select id="thana" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
-<div class="field"><label for="deliveryArea">ডেলিভারি জোন *</label><select id="deliveryArea" disabled><option value="">ঠিকানা অনুযায়ী স্বয়ংক্রিয়ভাবে নির্ধারিত হবে</option><option value="inside_dhaka">ঢাকা সিটির ভেতরে — ৳৭০</option><option value="outside_dhaka">ঢাকা সিটির বাইরে — ৳১৩০</option></select><p class="hint">জেলা, উপজেলা/থানা ও এলাকা নির্বাচন/লিখলে চার্জ নিজে থেকে নির্ধারিত হবে। ঢাকা জেলা হলেই ৳৭০ নয়।</p></div>
-<div class="field"><label for="area">এলাকা / গ্রাম / মহল্লা *</label><input id="area" maxlength="120" placeholder="যেমন: উত্তরা সেক্টর ৭ / কালিয়াকৈর"></div>
+<div class="field"><label for="deliveryArea">ডেলিভারি এলাকা *</label><select id="deliveryArea"><option value="">এলাকা নির্বাচন</option><option value="inside_dhaka">ঢাকার ভিতরে — ৳৭০</option><option value="outside_dhaka">ঢাকার বাইরে — ৳১৩০</option></select></div>
+<div class="field"><label for="area">এলাকা / গ্রাম / মহল্লা *</label><input id="area" maxlength="120" placeholder="নিজের এলাকার নাম"></div>
 <div class="field full"><label for="customerAddress">বাড়ি, রোড, ব্লক ও বিস্তারিত ঠিকানা *</label><textarea id="customerAddress" rows="2" maxlength="500" placeholder="বাড়ি/রোড/গ্রাম এবং চেনার মতো ঠিকানা"></textarea></div>
 <div class="field full"><label for="instructions">বিশেষ নির্দেশনা (ঐচ্ছিক)</label><input id="instructions" maxlength="150" placeholder="ডেলিভারির জন্য অতিরিক্ত তথ্য"></div>
 </div>
-<div class="panel" style="margin:15px 0;padding:13px"><div id="checkoutItems"></div><p id="deliveryText" class="status">ডেলিভারি জোন নির্বাচন করুন</p><div class="total" id="checkoutTotal">সর্বমোট: —</div></div>
+<div class="panel" style="margin:15px 0;padding:13px"><div id="checkoutItems"></div><p id="deliveryText" class="status">ডেলিভারি চার্জ: এলাকা নির্বাচন করুন</p><div class="total" id="checkoutTotal">সর্বমোট: —</div></div>
 <div class="actions"><button id="sendOrderBtn">অর্ডার কনফার্ম করুন</button><button class="secondary" id="closeCheckoutBtn">বন্ধ</button></div><p id="orderMessage" class="status" aria-live="polite"></p>
 </div></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
@@ -64,63 +68,21 @@ const firebaseConfig={apiKey:"AIzaSyA5OwM63Iuk1N06JVNL9yK-6zbrqKNEK28",authDomai
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();auth.languageCode="bn";const API_BASE="https://smart-fashion-backend.onrender.com";
 const $=id=>document.getElementById(id);
-let products=[],cart=[],category="সব",activeAdmin=null,geoData=[];
+let products=[],cart=[],category="সব",activeAdmin=null;
+let geoData=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(n){return "৳"+Number(n||0).toLocaleString("en-US");}
 function productImage(p){let x=p.image||p.imageUrl||p.image_url||p.thumbnail||p.featuredImage||p.featured_image||"";if(!x&&Array.isArray(p.images))x=p.images[0]||"";if(typeof x==="object"&&x)x=x.url||x.src||"";return typeof x==="string"?x:"";}
 function productCategory(p){let x=p.category||p.categories||"Gadgets";if(Array.isArray(x))x=x[0]||"Gadgets";if(typeof x==="object"&&x)x=x.name||x.title||"Gadgets";return String(x);}
 async function loadProducts(){
- $("loading").classList.remove("hidden");
- $("retryProductsBtn").classList.add("hidden");
- $("empty").classList.add("hidden");
  $("loading").textContent="Business Koro থেকে পণ্য লোড হচ্ছে...";
- $("productsList").innerHTML="";
- try{
-  const r=await fetch(API_BASE+"/api/products",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
-  const data=await r.json().catch(()=>null);
-  if(!r.ok)throw Error(data?.message||("Products API HTTP "+r.status));
-  if(!data)throw Error("Backend থেকে সঠিক JSON পাওয়া যায়নি।");
-  if(data.success===false)throw Error(data.message||"Backend পণ্য দিতে পারেনি।");
-
-  let rows=[];
-  if(Array.isArray(data)) rows=data;
-  else if(Array.isArray(data.data)) rows=data.data;
-  else if(Array.isArray(data.products)) rows=data.products;
-  else if(Array.isArray(data.items)) rows=data.items;
-  else if(Array.isArray(data.data?.products)) rows=data.data.products;
-  else if(Array.isArray(data.data?.items)) rows=data.data.items;
-  else if(Array.isArray(data.result?.products)) rows=data.result.products;
-
-  if(!rows.length)throw Error("API সফল হয়েছে, কিন্তু পণ্যের তালিকা খালি বা অচেনা ফরম্যাটে এসেছে।");
-
-  products=rows.map(p=>{
-   const rawId=p.id??p._id??p.productId??p.product_id??p.uuid??"";
-   const rawName=p.name??p.title??p.productName??p.product_name??p.productTitle??"পণ্য";
-   let image=p.image??p.imageUrl??p.image_url??p.thumbnail??p.featuredImage??p.featured_image??p.photo??"";
-   if(!image&&Array.isArray(p.images))image=p.images[0]||"";
-   if(typeof image==="object"&&image)image=image.url??image.src??image.path??"";
-   if(typeof image!=="string")image="";
-   let cat=p.category??p.categories??p.categoryName??p.category_name??"Gadgets";
-   if(Array.isArray(cat))cat=cat[0]||"Gadgets";
-   if(typeof cat==="object"&&cat)cat=cat.name??cat.title??"Gadgets";
-   const price=Number(p.price??p.suggestedPrice??p.suggested_price??p.sellingPrice??p.selling_price??p.salePrice??0);
-   const stockValue=p.inStock??p.in_stock??p.isAvailable??p.is_available??(p.stock!==undefined?p.stock:undefined);
-   const inStock=stockValue===undefined?true:!(stockValue===false||stockValue===0||stockValue==="0"||String(stockValue).toLowerCase()==="false"||String(stockValue).toLowerCase()==="out_of_stock");
-   return {...p,id:String(rawId),name:String(rawName),price:Number.isFinite(price)?price:0,category:String(cat),description:String(p.description??p.shortDescription??p.short_description??p.details??""),image,inStock};
-  }).filter(p=>p.id);
-
-  if(!products.length)throw Error("পণ্য এসেছে, কিন্তু কোনো পণ্যের ID পাওয়া যায়নি।");
-  $("loading").classList.add("hidden");
-  $("retryProductsBtn").classList.add("hidden");
-  renderProducts();
-  renderCart();
-  if(auth.currentUser)await refreshAdmin(auth.currentUser);
- }catch(e){
-  console.error("Frontend product loading error:",e);
-  $("loading").textContent="পণ্য লোড হয়নি: "+(e.message||"অজানা সমস্যা");
-  $("retryProductsBtn").classList.remove("hidden");
-  $("empty").classList.add("hidden");
- }
+ try{const r=await fetch(API_BASE+"/api/products");const data=await r.json();if(!r.ok)throw Error(data.message||"API "+r.status);
+ let rows=Array.isArray(data)?data:Array.isArray(data.data)?data.data:Array.isArray(data.products)?data.products:data.data?.products||[];
+ products=rows.map(p=>({...p,id:String(p.id??p._id??p.productId??p.product_id??""),name:String(p.name??p.title??p.productName??"পণ্য"),price:Number(p.price??p.suggestedPrice??p.sellingPrice??0),category:productCategory(p),description:String(p.description??p.shortDescription??""),image:productImage(p),inStock:p.inStock!==false&&p.isAvailable!==false&&p.stock!==0}));
+ $("loading").classList.add("hidden");renderProducts();renderCart();
+ if(auth.currentUser)await refreshAdmin(auth.currentUser);
+ if(!rows.length){$("loading").classList.remove("hidden");$("loading").textContent="এখন কোনো পণ্য পাওয়া যায়নি।"}
+ }catch(e){$("loading").textContent="পণ্য লোড হয়নি: "+e.message;$("empty").classList.remove("hidden");}
 }
 function renderProducts(){
  const q=$("search").value.trim().toLowerCase();let rows=products.filter(p=>(category==="সব"||p.category.toLowerCase().includes(category.toLowerCase()))&&p.name.toLowerCase().includes(q));
@@ -137,147 +99,87 @@ function renderCart(){
 }
 $("search").oninput=renderProducts;$("sort").onchange=renderProducts;
 document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));renderProducts()});
-
-/*
- * Delivery zone: Only Dhaka North/South City Corporation wards/areas get 70.
- * Never infer this from the district name alone. User must select a known city
- * thana and type a locality. Ambiguous/unlisted areas default to outside Dhaka.
- * The list is deliberately conservative; review/update it against the courier's
- * actual service-zone list before taking paid orders.
- */
-const DHAKA_CITY_THANAS = new Set([
- "adabor","আদাবর","badda","বাড্ডা","banani","বনানী","cantonment","ক্যান্টনমেন্ট",
- "dhanmondi","ধানমন্ডি","gulshan","গুলশান","hatirjheel","হাতিরঝিল","kafrul","কাফরুল",
- "kalabagan","কলাবাগান","kamrangirchar","কামরাঙ্গীরচর","khilgaon","খিলগাঁও",
- "khilkhet","খিলক্ষেত","kotwali","কোতোয়ালি","লালবাগ","lalbagh","mirpur","মিরপুর",
- "mohammadpur","মোহাম্মদপুর","motijheel","মতিঝিল","new market","নিউ মার্কেট",
- "pallabi","পল্লবী","পল্টন","paltan","ramna","রমনা","rampura","রামপুরা",
- "sabujbagh","সবুজবাগ","shah ali","শাহ আলী","shahbagh","শাহবাগ","shyampur","শ্যামপুর",
- "sutrapur","সূত্রাপুর","tejgaon","তেজগাঁও","turag","তুরাগ","uttara","উত্তরা",
- "wārī","wari","ওয়ারী","যাত্রাবাড়ী","jatrabari","ডেমরা","demra","বিমানবন্দর","airport"
-]);
-function normBangla(s){
- return String(s||"").trim().toLowerCase()
- .replace(/[ঃ:,।]/g," ").replace(/\s+/g," ")
- .replace(/[য়]/g,"য়").replace(/[ী]/g,"ি").replace(/[ূ]/g,"ু");
-}
-function isDhakaCityAddress(){
- const district=normBangla($("district").selectedOptions[0]?.textContent||"");
- const thanaValue=$("thana").value;
- const thana=normBangla($("thana").selectedOptions[0]?.textContent||"");
- const area=normBangla($("area").value);
- if(district!=="ঢাকা")return false;
- // Only the separately listed Dhaka City thana options qualify. Ordinary upazilas
- // under Dhaka district (e.g. Savar, Dhamrai, Keraniganj) remain outside-city.
- const known=thanaValue.startsWith("city:");
- if(!known)return false;
- // Explicit outside-city place names override a city-thana match for safety.
- const outside=["কালিয়াকৈর","কালিয়াকৈর","গাজীপুর","সাভার","আশুলিয়া","কেরানীগঞ্জ","ধামরাই","নারায়ণগঞ্জ","রূপগঞ্জ","রুপগঞ্জ","সোনারগাঁও","টঙ্গী","কাপাসিয়া"];
- if(outside.some(x=>area.includes(normBangla(x))))return false;
- return true;
-}
-function deliveryZone(){return isDhakaCityAddress()?"inside_dhaka":"outside_dhaka";}
-function deliveryCharge(){return deliveryZone()==="inside_dhaka"?70:130;}
-function updateCheckoutTotal(){
- const hasAddress=!!($("district").value&&$("thana").value&&$("area").value.trim());
- const fee=hasAddress?deliveryCharge():0;
- $("deliveryArea").value=hasAddress?deliveryZone():"";
- $("deliveryArea").disabled=true;
- $("deliveryText").textContent=hasAddress
-  ?(fee===70?"ঢাকা সিটির নির্ধারিত এলাকা — ডেলিভারি চার্জ: ":"ঢাকা সিটির বাইরে — ডেলিভারি চার্জ: ")+money(fee)
-  :"জেলা, উপজেলা/থানা ও এলাকা লিখুন";
- $("checkoutTotal").textContent="সর্বমোট: "+money(subtotal()+fee);
-}
-$("division").addEventListener("change",updateCheckoutTotal);
-$("district").addEventListener("change",updateCheckoutTotal);
-$("thana").addEventListener("change",updateCheckoutTotal);
-$("area").addEventListener("input",updateCheckoutTotal);
 async function fillGeo(){
  const division=$("division"),district=$("district"),thana=$("thana");
- division.innerHTML='<option value="">বিভাগ নির্বাচন</option>';district.innerHTML='<option value="">আগে বিভাগ নির্বাচন করুন</option>';thana.innerHTML='<option value="">আগে জেলা নির্বাচন করুন</option>';
+ division.innerHTML='<option value="">বিভাগ নির্বাচন</option>';
+ district.innerHTML='<option value="">আগে বিভাগ নির্বাচন করুন</option>';
+ thana.innerHTML='<option value="">আগে জেলা নির্বাচন করুন</option>';
  division.disabled=true;district.disabled=true;thana.disabled=true;
  try{
   const response=await fetch("https://raw.githubusercontent.com/open-admin-data/bangladesh-administrative-divisions/main/data/hierarchy.json");
   if(!response.ok)throw new Error("Location data load failed");
-  const json=await response.json();geoData=Array.isArray(json.data)?json.data:[];
+  const json=await response.json();
+  geoData=Array.isArray(json.data)?json.data:[];
   if(!geoData.length)throw new Error("Location data is empty");
-  geoData.forEach(d=>division.add(new Option(d.name.local,d.id)));division.disabled=false;
+  geoData.forEach(d=>division.add(new Option(d.name.local,d.id)));
+  division.disabled=false;
   division.onchange=()=>{
    const selected=geoData.find(d=>d.id===division.value);
-   district.innerHTML='<option value="">জেলা নির্বাচন</option>';thana.innerHTML='<option value="">আগে জেলা নির্বাচন করুন</option>';thana.disabled=true;
+   district.innerHTML='<option value="">জেলা নির্বাচন</option>';
+   thana.innerHTML='<option value="">আগে জেলা নির্বাচন করুন</option>';
+   thana.disabled=true;
    (selected?.district||[]).forEach(d=>district.add(new Option(d.name.local,d.id)));
-   district.disabled=!(selected?.district||[]).length;updateCheckoutTotal();
+   district.disabled=!(selected?.district||[]).length;
+   updateCheckoutTotal();
   };
   district.onchange=()=>{
    const selectedDivision=geoData.find(d=>d.id===division.value);
    const selectedDistrict=(selectedDivision?.district||[]).find(d=>d.id===district.value);
    thana.innerHTML='<option value="">উপজেলা / থানা নির্বাচন</option>';
-   const districtName=normBangla(selectedDistrict?.name?.local||"");
-   if(districtName==="ঢাকা"){
-    thana.add(new Option("ঢাকা সিটি — উত্তরা","city:uttara"));
-    thana.add(new Option("ঢাকা সিটি — মিরপুর","city:mirpur"));
-    thana.add(new Option("ঢাকা সিটি — পল্লবী","city:pallabi"));
-    thana.add(new Option("ঢাকা সিটি — কাফরুল","city:kafrul"));
-    thana.add(new Option("ঢাকা সিটি — গুলশান","city:gulshan"));
-    thana.add(new Option("ঢাকা সিটি — বনানী","city:banani"));
-    thana.add(new Option("ঢাকা সিটি — বাড্ডা","city:badda"));
-    thana.add(new Option("ঢাকা সিটি — রামপুরা","city:rampura"));
-    thana.add(new Option("ঢাকা সিটি — খিলক্ষেত","city:khilkhet"));
-    thana.add(new Option("ঢাকা সিটি — তেজগাঁও","city:tejgaon"));
-    thana.add(new Option("ঢাকা সিটি — মোহাম্মদপুর","city:mohammadpur"));
-    thana.add(new Option("ঢাকা সিটি — আদাবর","city:adabor"));
-    thana.add(new Option("ঢাকা সিটি — ধানমন্ডি","city:dhanmondi"));
-    thana.add(new Option("ঢাকা সিটি — কলাবাগান","city:kalabagan"));
-    thana.add(new Option("ঢাকা সিটি — হাতিরঝিল","city:hatirjheel"));
-    thana.add(new Option("ঢাকা সিটি — মতিঝিল","city:motijheel"));
-    thana.add(new Option("ঢাকা সিটি — পল্টন","city:paltan"));
-    thana.add(new Option("ঢাকা সিটি — শাহবাগ","city:shahbagh"));
-    thana.add(new Option("ঢাকা সিটি — রমনা","city:ramna"));
-    thana.add(new Option("ঢাকা সিটি — লালবাগ","city:lalbagh"));
-    thana.add(new Option("ঢাকা সিটি — ওয়ারী","city:wari"));
-    thana.add(new Option("ঢাকা সিটি — সূত্রাপুর","city:sutrapur"));
-    thana.add(new Option("ঢাকা সিটি — যাত্রাবাড়ী","city:jatrabari"));
-    thana.add(new Option("ঢাকা সিটি — খিলগাঁও","city:khilgaon"));
-    thana.add(new Option("ঢাকা সিটি — সবুজবাগ","city:sabujbagh"));
-    thana.add(new Option("ঢাকা সিটি — কামরাঙ্গীরচর","city:kamrangirchar"));
-    thana.add(new Option("ঢাকা সিটি — শ্যামপুর","city:shyampur"));
-    thana.add(new Option("ঢাকা সিটি — কোতোয়ালি","city:kotwali"));
-    thana.add(new Option("ঢাকা সিটি — ডেমরা","city:demra"));
-   }
    (selectedDistrict?.upazila||[]).forEach(u=>thana.add(new Option(u.name.local,u.id)));
-   thana.disabled=thana.options.length<=1;updateCheckoutTotal();
+   thana.disabled=!(selectedDistrict?.upazila||[]).length;
   };
  }catch(error){
-  division.disabled=true;division.innerHTML='<option value="">লোকেশন তালিকা লোড হয়নি — রিফ্রেশ করুন</option>';
+  division.disabled=false;
+  division.innerHTML='<option value="">লোকেশন তালিকা লোড হয়নি — রিফ্রেশ করুন</option>';
   $("orderMessage").textContent="বিভাগ/জেলা/উপজেলা তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।";
   console.error("Bangladesh location data error:",error);
  }
 }
+function deliveryCharge(){return $("deliveryArea").value==="inside_dhaka"?70:130;}
+function updateCheckoutTotal(){
+ const selected=!!$("deliveryArea").value;const fee=selected?deliveryCharge():0;
+ $("deliveryText").textContent=selected?"ডেলিভারি চার্জ: "+money(fee):"ডেলিভারি চার্জ: বিভাগ নির্বাচন করুন";
+ $("checkoutTotal").textContent="সর্বমোট: "+money(subtotal()+fee);
+}
+$("division").addEventListener("change",updateCheckoutTotal);$("deliveryArea").addEventListener("change",updateCheckoutTotal);
 function openCheckout(){
  if(!cart.length){alert("আগে একটি পণ্য নির্বাচন করুন।");return;}
- $("orderMessage").textContent="";$("sendOrderBtn").classList.remove("hidden");
+ $("orderMessage").textContent="";
+ $("sendOrderBtn").classList.remove("hidden");
  $("checkoutItems").innerHTML=cart.map(p=>`<div>${esc(p.name)} × ${p.qty} — ${money(p.price*p.qty)}</div>`).join("");
- $("checkoutModal").classList.remove("hidden");updateCheckoutTotal();
+ $("checkoutModal").classList.remove("hidden");
+ updateCheckoutTotal();
 }
-function orderNow(id){const p=products.find(x=>x.id===id);if(!p||!p.inStock)return;cart=[{...p,qty:1}];renderCart();openCheckout();}
-$("checkoutBtn").onclick=openCheckout;$("closeCheckoutBtn").onclick=()=>$("checkoutModal").classList.add("hidden");
+function orderNow(id){
+ const p=products.find(x=>x.id===id);
+ if(!p||!p.inStock)return;
+ cart=[{...p,qty:1}];
+ renderCart();
+ openCheckout();
+}
+$("checkoutBtn").onclick=openCheckout;
+$("closeCheckoutBtn").onclick=()=>$("checkoutModal").classList.add("hidden");
 $("sendOrderBtn").onclick=async()=>{
  const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),division=$("division").selectedOptions[0]?.textContent||"",district=$("district").selectedOptions[0]?.textContent||"",thana=$("thana").selectedOptions[0]?.textContent||"",area=$("area").value.trim(),address=$("customerAddress").value.trim(),notes=$("instructions").value.trim(),deliveryArea=$("deliveryArea").value;
  const msg=$("orderMessage");msg.textContent="";
- if(!cart.length){msg.textContent="কার্ট খালি।";return;}
- if(!name||!phone||!division||!district||!thana||!area||!address||!deliveryArea){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
- if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,""))){msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।";return;}
+ if(!cart.length){msg.textContent="কার্ট খালি।";return}
+ if(!name||!phone||!division||!district||!thana||!area||!address||!deliveryArea){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return}
+ if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,""))){msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।";return}
  const fullAddress=`বিভাগ: ${division}; জেলা: ${district}; উপজেলা/থানা: ${thana}; এলাকা: ${area}; ঠিকানা: ${address}${notes?"; নির্দেশনা: "+notes:""}`;
  const payload={name,phone,address:fullAddress,deliveryArea,items:cart.map(p=>({id:p.id,qty:p.qty}))};
  const btn=$("sendOrderBtn");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে...";
  try{
   const response=await fetch(API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const result=await response.json().catch(()=>({}));if(!response.ok||!result.success)throw Error(result.message||"অর্ডার জমা হয়নি।");
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success)throw Error(result.message||"অর্ডার জমা হয়নি।");
   msg.innerHTML=`<strong style="color:#52d6a5">অর্ডার সফলভাবে জমা হয়েছে!</strong><br>Order ID: <strong>${esc(result.orderId)}</strong><br>পণ্যের মোট: ${money(result.subtotal)}<br>ডেলিভারি: ${money(result.deliveryCharge)}<br>সর্বমোট: ${money(result.total)}<br>আমরা অর্ডারটি যাচাই করে যোগাযোগ করব।`;
   cart=[];renderCart();btn.classList.add("hidden");
  }catch(e){msg.textContent="অর্ডার পাঠানো যায়নি: "+e.message;}
  finally{btn.disabled=false;btn.textContent="অর্ডার কনফার্ম করুন";}
 };
+fillGeo();
+
 /* Admin login and secure backend calls */
 async function backendAdmin(user){const token=await user.getIdToken(true);const r=await fetch(API_BASE+"/api/admin/me",{headers:{Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Admin অনুমোদিত নয়");return d.admin||{};}
 async function refreshAdmin(user){
@@ -285,14 +187,29 @@ async function refreshAdmin(user){
  try{const info=await backendAdmin(user);activeAdmin=user;$("loginArea").classList.add("hidden");$("adminArea").classList.remove("hidden");$("adminEmail").textContent="অনুমোদিত Admin: "+(info.email||user.email||"");if(products.length)renderAdminProducts(user);await loadAdminOrders(user);$("adminMessage").textContent="Admin Login সফল।";return true;}
  catch(e){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminMessage").textContent=e.message;return false;}
 }
-$("loginBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("adminMessage").textContent="Gmail ও Password লিখুন।";return;}try{const c=await auth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){$("adminMessage").textContent="আগে Gmail verification সম্পন্ন করুন।";await auth.signOut();return;}if(!await refreshAdmin(c.user))await auth.signOut();}catch(e){$("adminMessage").textContent="Login হয়নি: "+(e.message||e.code);}};
+$("loginBtn").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("adminMessage").textContent="Gmail ও Password লিখুন।";return;}
+ try{const c=await auth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){$("adminMessage").textContent="আগে Gmail verification সম্পন্ন করুন।";await auth.signOut();return;}if(!await refreshAdmin(c.user))await auth.signOut();}
+ catch(e){$("adminMessage").textContent="Login হয়নি: "+(e.message||e.code);}
+};
 $("verifyBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("adminMessage").textContent="Gmail ও Password লিখুন।";return;}try{const c=await auth.signInWithEmailAndPassword(email,password);if(c.user.emailVerified)$("adminMessage").textContent="Gmail আগেই verified।";else{await c.user.sendEmailVerification();$("adminMessage").textContent="Verification email পাঠানো হয়েছে। Inbox/Spam দেখুন।";}await auth.signOut();}catch(e){$("adminMessage").textContent=e.message;}};
 $("resetPasswordBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){$("adminMessage").textContent="আগে Gmail লিখুন।";return;}try{await auth.sendPasswordResetEmail(email);$("adminMessage").textContent="Password reset link পাঠানো হয়েছে।";}catch(e){$("adminMessage").textContent=e.message;}};
 $("logoutBtn").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(user=>{if(user)refreshAdmin(user);else{activeAdmin=null;$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");}});
-async function adminFetch(path,options={}){if(!activeAdmin)throw Error("Admin login প্রয়োজন");const token=await activeAdmin.getIdToken(true);const r=await fetch(API_BASE+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Request failed");return d;}
-function renderAdminProducts(user){$("adminProducts").innerHTML=products.map((p,i)=>`<div class="admin-product"><b>${esc(p.name)}</b><p>বর্তমান দাম: ${money(p.price)}</p><input type="number" min="0" step="1" id="newprice-${i}" value="${p.price}"><button data-save="${i}">দাম সংরক্ষণ</button></div>`).join("");$("adminProducts").querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>savePrice(+b.dataset.save,user));}
-async function savePrice(i,user){const p=products[i],price=Number($("newprice-"+i).value);if(!Number.isFinite(price)||price<0){$("adminMessage").textContent="সঠিক দাম লিখুন।";return;}try{await adminFetch("/api/products/"+encodeURIComponent(p.id)+"/price",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({price})});p.price=price;renderProducts();renderAdminProducts(user);$("adminMessage").textContent="দাম আপডেট হয়েছে।";}catch(e){$("adminMessage").textContent="দাম পরিবর্তন হয়নি: "+e.message;}}
+async function adminFetch(path,options={}){
+ if(!activeAdmin)throw Error("Admin login প্রয়োজন");const token=await activeAdmin.getIdToken(true);
+ const r=await fetch(API_BASE+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token}});
+ const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Request failed");return d;
+}
+function renderAdminProducts(user){
+ $("adminProducts").innerHTML=products.map((p,i)=>`<div class="admin-product"><b>${esc(p.name)}</b><p>বর্তমান দাম: ${money(p.price)}</p><input type="number" min="0" step="1" id="newprice-${i}" value="${p.price}"><button data-save="${i}">দাম সংরক্ষণ</button></div>`).join("");
+ $("adminProducts").querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>savePrice(+b.dataset.save,user));
+}
+async function savePrice(i,user){
+ const p=products[i],price=Number($("newprice-"+i).value);if(!Number.isFinite(price)||price<0){$("adminMessage").textContent="সঠিক দাম লিখুন।";return;}
+ try{await adminFetch("/api/products/"+encodeURIComponent(p.id)+"/price",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({price})});p.price=price;renderProducts();renderAdminProducts(user);$("adminMessage").textContent="দাম আপডেট হয়েছে।";}
+ catch(e){$("adminMessage").textContent="দাম পরিবর্তন হয়নি: "+e.message;}
+}
 async function loadAdminOrders(user=activeAdmin){
  $("ordersMessage").textContent="অর্ডার লোড হচ্ছে...";
  try{const d=await adminFetch("/api/admin/orders");const orders=d.orders||[];if(!orders.length){$("adminOrders").textContent="এখনো কোনো অর্ডার আসেনি।";$("ordersMessage").textContent="";return;}
@@ -303,6 +220,6 @@ async function loadAdminOrders(user=activeAdmin){
  }catch(e){$("ordersMessage").textContent="অর্ডার লোড হয়নি: "+e.message;}
 }
 $("reloadOrdersBtn").onclick=()=>loadAdminOrders();
-loadProducts();fillGeo();
+loadProducts();
 </script>
-</body></html>
+</body></html>o
