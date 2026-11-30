@@ -4,15 +4,9 @@ const cors = require('cors');
 const admin = require('firebase-admin');
 
 const app = express();
-
 app.use(express.json({ limit: '200kb' }));
 
-// ===============================
-// CONFIGURATION
-// ===============================
-
 const PORT = process.env.PORT || 10000;
-
 const FRONTEND_ORIGIN =
   process.env.FRONTEND_ORIGIN || 'https://smartfassion.github.io';
 
@@ -20,30 +14,17 @@ const BUSINESS_KORO_BASE =
   'https://api.businesskoro.com/api/v1/storefront';
 
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
-  .split(',')
-  .map(v => v.trim().toLowerCase())
-  .filter(Boolean);
+  .split(',').map(v => v.trim().toLowerCase()).filter(Boolean);
 
 const ADMIN_PHONES = (process.env.ADMIN_PHONES || '')
-  .split(',')
-  .map(v => v.trim())
-  .filter(Boolean);
-
-// ===============================
-// CORS
-// ===============================
+  .split(',').map(v => v.trim()).filter(Boolean);
 
 app.use(cors({
   origin: FRONTEND_ORIGIN,
   methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-
 app.options('*', cors());
-
-// ===============================
-// FIREBASE ADMIN
-// ===============================
 
 if (!admin.apps.length) {
   const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '')
@@ -68,10 +49,6 @@ if (!admin.apps.length) {
 
 const db = () => admin.firestore();
 
-// ===============================
-// BUSINESS KORO HEADERS
-// ===============================
-
 function businessHeaders() {
   return {
     'Content-Type': 'application/json',
@@ -79,11 +56,6 @@ function businessHeaders() {
     'x-domain': process.env.BUSINESS_KORO_DOMAIN || ''
   };
 }
-
-// ===============================
-// ADMIN AUTHENTICATION
-// Gmail OR Phone OTP
-// ===============================
 
 async function requireAdmin(req, res, next) {
   try {
@@ -94,27 +66,21 @@ async function requireAdmin(req, res, next) {
       });
     }
 
-    const authHeader = req.headers.authorization || '';
-
-    if (!authHeader.startsWith('Bearer ')) {
+    const header = req.headers.authorization || '';
+    if (!header.startsWith('Bearer ')) {
       return res.status(401).json({
         success: false,
         message: 'Login required'
       });
     }
 
-    const token = authHeader.substring(7);
-    const decoded = await admin.auth().verifyIdToken(token);
-
+    const decoded = await admin.auth().verifyIdToken(header.slice(7));
     const email = (decoded.email || '').toLowerCase();
     const phone = decoded.phone_number || '';
 
     const approvedEmail =
-      decoded.email_verified === true &&
-      ADMIN_EMAILS.includes(email);
-
-    const approvedPhone =
-      phone && ADMIN_PHONES.includes(phone);
+      decoded.email_verified === true && ADMIN_EMAILS.includes(email);
+    const approvedPhone = phone && ADMIN_PHONES.includes(phone);
 
     if (!approvedEmail && !approvedPhone) {
       return res.status(403).json({
@@ -131,20 +97,14 @@ async function requireAdmin(req, res, next) {
     };
 
     next();
-
   } catch (error) {
     console.error('Admin authentication error:', error.message);
-
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: 'Invalid or expired login'
     });
   }
 }
-
-// ===============================
-// HEALTH CHECK
-// ===============================
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -154,72 +114,60 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// ===============================
-// ADMIN STATUS CHECK
-// ===============================
-
 app.get('/api/admin/me', requireAdmin, (req, res) => {
-  res.json({
-    success: true,
-    admin: req.adminUser
-  });
+  res.json({ success: true, admin: req.adminUser });
 });
 
-// ===============================
-// GET PRODUCTS FROM BUSINESS KORO
-// ===============================
+async function getProductsWithPrices() {
+  const response = await fetch(`${BUSINESS_KORO_BASE}/products`, {
+    method: 'GET',
+    headers: businessHeaders()
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error('Business Koro product request failed');
+  }
+
+  let rows = [];
+  if (Array.isArray(result)) rows = result;
+  else if (Array.isArray(result.data)) rows = result.data;
+  else if (Array.isArray(result.products)) rows = result.products;
+  else if (result.data && Array.isArray(result.data.products)) {
+    rows = result.data.products;
+  }
+
+  const snapshot = await db().collection('priceOverrides').get();
+  const overrides = {};
+  snapshot.forEach(doc => {
+    overrides[doc.id] = doc.data();
+  });
+
+  return rows.map(p => {
+    const id = String(p.id ?? p._id ?? p.productId ?? p.product_id ?? '');
+    const override = overrides[id];
+
+    const originalPrice = Number(
+      p.price ?? p.suggestedPrice ?? p.sellingPrice ?? 0
+    );
+
+    return {
+      ...p,
+      id,
+      price: override && override.price !== undefined
+        ? Number(override.price)
+        : originalPrice
+    };
+  });
+}
 
 app.get('/api/products', async (req, res) => {
   try {
-    const response = await fetch(
-      `${BUSINESS_KORO_BASE}/products`,
-      {
-        method: 'GET',
-        headers: businessHeaders()
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      return res.status(response.status).json(result);
-    }
-
-    // Apply saved price overrides
-    if (Array.isArray(result.data)) {
-      const snapshot = await db()
-        .collection('priceOverrides')
-        .get();
-
-      const overrides = {};
-
-      snapshot.forEach(doc => {
-        overrides[doc.id] = doc.data();
-      });
-
-      result.data = result.data.map(product => {
-        const productId = String(
-          product.id || product._id || ''
-        );
-
-        const override = overrides[productId];
-
-        if (override && override.price !== undefined) {
-          return {
-            ...product,
-            price: override.price
-          };
-        }
-
-        return product;
-      });
-    }
-
-    res.json(result);
-
+    const rows = await getProductsWithPrices();
+    res.json({ success: true, data: rows });
   } catch (error) {
-    console.error('Products error:', error);
-
+    console.error('Products error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Products could not be loaded'
@@ -227,39 +175,23 @@ app.get('/api/products', async (req, res) => {
   }
 });
 
-// ===============================
-// UPDATE PRODUCT PRICE
-// ADMIN ONLY
-// ===============================
-
 app.patch('/api/products/:id/price', requireAdmin, async (req, res) => {
   try {
     const productId = String(req.params.id || '').trim();
     const price = Number(req.body.price);
 
-    if (!productId) {
+    if (!productId || !Number.isFinite(price) || price < 0) {
       return res.status(400).json({
         success: false,
-        message: 'Product ID is required'
+        message: 'Enter a valid product ID and price'
       });
     }
 
-    if (!Number.isFinite(price) || price < 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Enter a valid price'
-      });
-    }
-
-    await db()
-      .collection('priceOverrides')
-      .doc(productId)
-      .set({
-        price,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        updatedBy: req.adminUser.uid,
-        loginType: req.adminUser.loginType
-      }, { merge: true });
+    await db().collection('priceOverrides').doc(productId).set({
+      price,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: req.adminUser.uid
+    }, { merge: true });
 
     res.json({
       success: true,
@@ -267,10 +199,8 @@ app.patch('/api/products/:id/price', requireAdmin, async (req, res) => {
       productId,
       price
     });
-
   } catch (error) {
-    console.error('Price update error:', error);
-
+    console.error('Price update error:', error.message);
     res.status(500).json({
       success: false,
       message: 'Price update failed'
@@ -278,38 +208,178 @@ app.patch('/api/products/:id/price', requireAdmin, async (req, res) => {
   }
 });
 
-// ===============================
-// CREATE ORDER
-// ===============================
-
+// CUSTOMER ORDER: save in Firestore
 app.post('/api/orders', async (req, res) => {
   try {
-    const response = await fetch(
-      `${BUSINESS_KORO_BASE}/orders`,
-      {
-        method: 'POST',
-        headers: businessHeaders(),
-        body: JSON.stringify(req.body)
+    if (!admin.apps.length) {
+      return res.status(503).json({
+        success: false,
+        message: 'Order service is not configured'
+      });
+    }
+
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').trim();
+    const address = String(req.body.address || '').trim();
+    const deliveryArea = req.body.deliveryArea;
+    const items = req.body.items;
+
+    if (!name || name.length > 100 ||
+        !phone || phone.length > 25 ||
+        !address || address.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message: 'নাম, ফোন ও সম্পূর্ণ ঠিকানা সঠিকভাবে দিন।'
+      });
+    }
+
+    if (!['inside_dhaka', 'outside_dhaka'].includes(deliveryArea)) {
+      return res.status(400).json({
+        success: false,
+        message: 'ডেলিভারি এলাকা নির্বাচন করুন।'
+      });
+    }
+
+    if (!Array.isArray(items) || items.length < 1 || items.length > 30) {
+      return res.status(400).json({
+        success: false,
+        message: 'কার্টে সঠিক পণ্য যোগ করুন।'
+      });
+    }
+
+    // Always verify product IDs and prices on the server.
+    const products = await getProductsWithPrices();
+    const orderItems = [];
+    let subtotal = 0;
+
+    for (const item of items) {
+      const id = String(item.id || '');
+      const qty = Number(item.qty);
+      const product = products.find(p => p.id === id);
+
+      if (!product || !Number.isInteger(qty) || qty < 1 || qty > 50) {
+        return res.status(400).json({
+          success: false,
+          message: 'কার্টের একটি পণ্য বা পরিমাণ সঠিক নয়।'
+        });
       }
-    );
 
-    const result = await response.json();
+      const price = Number(product.price);
+      if (!Number.isFinite(price) || price < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'পণ্যের দাম যাচাই করা যায়নি।'
+        });
+      }
 
-    res.status(response.status).json(result);
+      const lineTotal = price * qty;
+      subtotal += lineTotal;
 
+      orderItems.push({
+        productId: id,
+        name: String(product.name || product.title || 'পণ্য'),
+        price,
+        quantity: qty,
+        lineTotal
+      });
+    }
+
+    const deliveryCharge =
+      deliveryArea === 'inside_dhaka' ? 70 : 130;
+    const total = subtotal + deliveryCharge;
+
+    const order = {
+      customer: { name, phone, address },
+      deliveryArea,
+      items: orderItems,
+      subtotal,
+      deliveryCharge,
+      total,
+      paymentMethod: 'Cash on Delivery',
+      status: 'নতুন',
+      createdAt: admin.firestore.FieldValue.serverTimestamp()
+    };
+
+    const doc = await db().collection('orders').add(order);
+
+    res.status(201).json({
+      success: true,
+      message: 'অর্ডার গ্রহণ করা হয়েছে।',
+      orderId: doc.id,
+      subtotal,
+      deliveryCharge,
+      total
+    });
   } catch (error) {
-    console.error('Order error:', error);
-
+    console.error('Order error:', error.message);
     res.status(500).json({
       success: false,
-      message: 'Order could not be submitted'
+      message: 'অর্ডার জমা হয়নি। আবার চেষ্টা করুন।'
     });
   }
 });
 
-// ===============================
-// NOT FOUND
-// ===============================
+// ADMIN: view orders
+app.get('/api/admin/orders', requireAdmin, async (req, res) => {
+  try {
+    const snapshot = await db().collection('orders')
+      .orderBy('createdAt', 'desc')
+      .limit(100)
+      .get();
+
+    const orders = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    res.json({ success: true, orders });
+  } catch (error) {
+    console.error('Get orders error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'অর্ডার লোড করা যায়নি।'
+    });
+  }
+});
+
+// ADMIN: update order status
+app.patch('/api/admin/orders/:id/status', requireAdmin, async (req, res) => {
+  try {
+    const status = String(req.body.status || '');
+    const allowed = ['নতুন', 'নিশ্চিত', 'প্রসেসিং', 'পাঠানো হয়েছে', 'সম্পন্ন', 'বাতিল'];
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'সঠিক অর্ডার স্ট্যাটাস দিন।'
+      });
+    }
+
+    const ref = db().collection('orders').doc(req.params.id);
+    const doc = await ref.get();
+
+    if (!doc.exists) {
+      return res.status(404).json({
+        success: false,
+        message: 'অর্ডার পাওয়া যায়নি।'
+      });
+    }
+
+    await ref.update({
+      status,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: req.adminUser.uid
+    });
+
+    res.json({ success: true, message: 'স্ট্যাটাস আপডেট হয়েছে।' });
+  } catch (error) {
+    console.error('Order status error:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'স্ট্যাটাস আপডেট হয়নি।'
+    });
+  }
+});
 
 app.use((req, res) => {
   res.status(404).json({
@@ -317,10 +387,6 @@ app.use((req, res) => {
     message: 'API route not found'
   });
 });
-
-// ===============================
-// START SERVER
-// ===============================
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
