@@ -410,7 +410,7 @@ function createRecaptcha(){
         $("adminMessage").textContent = "reCAPTCHA মেয়াদ শেষ হয়েছে। আবার OTP পাঠান।";
       }
     },
-    auth
+    firebase.app()
   );
   return recaptchaVerifier;
 }
