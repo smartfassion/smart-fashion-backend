@@ -157,7 +157,49 @@ $("saveEventBtn").onclick=async()=>{const name=$("eventName").value.trim(),disco
  if(!name||!Number.isFinite(discountPrice)||discountPrice<0||!startAt||!endAt||new Date(endAt)<=new Date(startAt)||!productIds.length){$("eventMessage").textContent="ইভেন্টের নাম, সঠিক ছাড়ের দাম, শুরু/শেষ সময় ও অন্তত একটি পণ্য নির্বাচন করুন।";return;}
  try{await adminFetch("/api/admin/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,discountPrice,startsAt:new Date(startAt).toISOString(),endsAt:new Date(endAt).toISOString(),productIds,enabled})});$("eventMessage").textContent="ইভেন্ট সংরক্ষণ হয়েছে।";$("eventName").value="";$("eventPrice").value="";await loadEvents();}catch(e){$("eventMessage").textContent="ইভেন্ট সংরক্ষণ হয়নি: "+e.message+" — Backend event API প্রয়োজন।";}};
 $("reloadEventsBtn").onclick=loadEvents;
-async function loadAdminOrders(){if(!activeAdmin)return;$("ordersMessage").textContent="অর্ডার লোড হচ্ছে...";try{const d=await adminFetch("/api/admin/orders");const orders=d.orders||[];if(!orders.length){$("adminOrders").textContent="এখনো কোনো অর্ডার আসেনি।";$("ordersMessage").textContent="";return;}$("ordersMessage").textContent="সর্বশেষ "+orders.length+"টি অর্ডার";const now=Date.now();$("adminOrders").innerHTML=orders.map(o=>{const ms=Number(o.cancelledAtMs)||0,remaining=ms?Math.max(0,600000-(now-ms)):0;return `<article class="order-card"><strong>Order ID:</strong> ${esc(o.id)}<br><strong>কাস্টমার:</strong> ${esc(o.customer?.name||"")}<br><strong>ফোন:</strong> ${esc(o.customer?.phone||"")}<br><strong>ঠিকানা:</strong> ${esc(o.customer?.address||"")}<br><strong>পণ্য:</strong> ${(o.items||[]).map(x=>esc(x.name)+" × "+Number(x.quantity||0)).join(", ")}<br><strong>মোট:</strong> ${money(o.total)} (ডেলিভারি ${money(o.deliveryCharge)})<br><strong>স্ট্যাটাস:</strong> ${esc(o.status||"নতুন")}<div class="order-actions">${o.status==='বাতিল'&&remaining>0?`<button data-undo="${esc(o.id)}">বাতিল ফিরিয়ে নিন (${Math.ceil(remaining/60000)} মিনিট)</button>`:''}<select data-status="${esc(o.id)}" ${o.status==='বাতিল'?'disabled':''}><option>নতুন</option><option>নিশ্চিত</option><option>প্রসেসিং</option><option>পাঠানো হয়েছে</option><option>সম্পন্ন</option><option>বাতিল</option></select><button data-update="${esc(o.id)}" ${o.status==='বাতিল'?'disabled':''}>স্ট্যাটাস আপডেট</button></div></article>`}).join("");$("adminOrders").querySelectorAll("[data-status]").forEach(s=>s.value=orders.find(o=>o.id===s.dataset.status)?.status||"নতুন");$("adminOrders").querySelectorAll("[data-update]").forEach(b=>b.onclick=async()=>{const id=b.dataset.update,status=$("adminOrders").querySelector(`[data-status="${CSS.escape(id)}"]`).value;b.disabled=true;try{await adminFetch("/api/admin/orders/"+encodeURIComponent(id)+"/status",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});await loadAdminOrders();}catch(e){$("ordersMessage").textContent=e.message;}finally{b.disabled=false;}});$("adminOrders").querySelectorAll("[data-undo]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await adminFetch("/api/admin/orders/"+encodeURIComponent(b.dataset.undo)+"/undo-cancel",{method:"PATCH"});await loadAdminOrders();}catch(e){$("ordersMessage").textContent=e.message;}finally{b.disabled=false;}});}catch(e){$("ordersMessage").textContent="অর্ডার লোড হয়নি: "+e.message;}}
+async function loadAdminOrders(){
+ if(!activeAdmin)return;
+ $("ordersMessage").textContent="অর্ডার লোড হচ্ছে...";
+ try{
+  const d=await adminFetch("/api/admin/orders"),orders=d.orders||[];
+  if(!orders.length){$("adminOrders").textContent="এখনো কোনো অর্ডার আসেনি।";$("ordersMessage").textContent="";return;}
+  $("ordersMessage").textContent="সর্বশেষ "+orders.length+"টি অর্ডার";
+  $("adminOrders").innerHTML=orders.map(o=>{
+   const undoUntil=Number(o.cancellationUndoUntilMs||0);
+   const canUndo=o.status==="বাতিল"&&undoUntil>Date.now();
+   const statusOptions=["নতুন","নিশ্চিত","প্রসেসিং","পাঠানো হয়েছে","সম্পন্ন","বাতিল"];
+   return `<article class="order-card">
+    <strong>Order ID:</strong> ${esc(o.id)}<br>
+    <strong>কাস্টমার:</strong> ${esc(o.customer?.name||"")}<br>
+    <strong>ফোন:</strong> ${esc(o.customer?.phone||"")}<br>
+    <strong>ঠিকানা:</strong> ${esc(o.customer?.address||"")}<br>
+    <strong>পণ্য:</strong> ${(o.items||[]).map(x=>esc(x.name)+" × "+Number(x.quantity||0)).join(", ")}<br>
+    <strong>মোট:</strong> ${money(o.total)} (ডেলিভারি ${money(o.deliveryCharge)})<br>
+    <strong>স্ট্যাটাস:</strong> ${esc(o.status||"নতুন")}
+    ${canUndo?`<br><span class="status">১০ মিনিটের মধ্যে আগের স্ট্যাটাসে ফেরানো যাবে।</span>`:""}
+    <div class="order-actions">
+     <select data-status="${esc(o.id)}" ${o.status==="বাতিল"?"disabled":""}>${statusOptions.map(s=>`<option>${s}</option>`).join("")}</select>
+     <button data-update="${esc(o.id)}" ${o.status==="বাতিল"?"disabled":""}>স্ট্যাটাস আপডেট</button>
+     ${canUndo?`<button class="success" data-undo="${esc(o.id)}">বাতিল Undo</button>`:""}
+    </div>
+   </article>`;
+  }).join("");
+  $("adminOrders").querySelectorAll("[data-status]").forEach(s=>s.value=orders.find(o=>o.id===s.dataset.status)?.status||"নতুন");
+  $("adminOrders").querySelectorAll("[data-update]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.update,status=$("adminOrders").querySelector(`[data-status="${CSS.escape(id)}"]`).value;
+   b.disabled=true;
+   try{await adminFetch("/api/admin/orders/"+encodeURIComponent(id)+"/status",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});await loadAdminOrders();}
+   catch(e){$("ordersMessage").textContent=e.message;}
+   finally{b.disabled=false;}
+  });
+  $("adminOrders").querySelectorAll("[data-undo]").forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.undo;b.disabled=true;
+   try{await adminFetch("/api/admin/orders/"+encodeURIComponent(id)+"/undo-cancel",{method:"POST"});$("ordersMessage").textContent="অর্ডার আগের স্ট্যাটাসে ফিরেছে।";await loadAdminOrders();}
+   catch(e){$("ordersMessage").textContent=e.message;await loadAdminOrders();}
+   finally{b.disabled=false;}
+  });
+ }catch(e){$("ordersMessage").textContent="অর্ডার লোড হয়নি: "+e.message;}
+}
 $("reloadOrdersBtn").onclick=loadAdminOrders;
 loadProducts();fillGeo();
 </script>
