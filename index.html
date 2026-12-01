@@ -58,7 +58,8 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 <div class="formgrid checkout-fields">
 <div class="field full"><label for="customerName">আপনার নাম *</label><input id="customerName" maxlength="100" placeholder="সম্পূর্ণ নাম"></div>
 <div class="field full"><label for="customerPhone">মোবাইল নম্বর *</label><input id="customerPhone" type="tel" maxlength="20" placeholder="01XXXXXXXXX"></div>
-<div class="field full"><label for="district">জেলা *</label><select id="district" disabled><option value="">জেলা নির্বাচন করুন</option></select></div>
+<div class="field full"><label for="division">বিভাগ *</label><select id="division" disabled><option value="">বিভাগ নির্বাচন করুন</option></select></div>
+<div class="field full"><label for="district">জেলা *</label><select id="district" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select></div>
 <div class="field full"><label for="thana">উপজেলা / থানা *</label><select id="thana" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
 <div class="field full"><label for="addressDetails">এলাকা ও বিস্তারিত ঠিকানা *</label><textarea id="addressDetails" rows="4" maxlength="450" placeholder="আপনার এলাকা / মহল্লা / গ্রামের নাম, রোড নম্বর, বাড়ি বা ফ্ল্যাট নম্বর এবং কাছের পরিচিত জায়গার নাম একসাথে লিখুন"></textarea><p class="hint">সব ঠিকানা একটি ঘরেই লিখুন, যাতে কুরিয়ার সহজে আপনার ঠিকানা খুঁজে পায়।</p></div>
 </div>
@@ -115,7 +116,7 @@ function deliveryZone(){
 }
 function deliveryCharge(){return deliveryZone()==="inside_dhaka"?70:130;}
 function updateCheckoutTotal(){
- const ready=$("district").value&&$("thana").value&&$("addressDetails").value.trim();
+ const ready=$("division").value&&$("district").value&&$("thana").value&&$("addressDetails").value.trim();
  const fee=ready?deliveryCharge():0;
  $("deliveryText").textContent=ready?(fee===70?"ঢাকা সিটির নির্ধারিত এলাকা — ডেলিভারি চার্জ: ":"ঢাকা সিটির বাইরের এলাকা — ডেলিভারি চার্জ: ")+money(fee):"জেলা, উপজেলা/থানা নির্বাচন ও বিস্তারিত ঠিকানা লিখুন";
  $("checkoutTotal").textContent="সর্বমোট: "+money((selectedProduct?shownPrice(selectedProduct):0)+fee);
@@ -123,33 +124,56 @@ function updateCheckoutTotal(){
 ["district","thana","addressDetails"].forEach(id=>$(id).addEventListener(id==="addressDetails"?"input":"change",updateCheckoutTotal));
 
 async function fillGeo(){
- const district=$("district"),thana=$("thana");
+ const division=$("division"),district=$("district"),thana=$("thana");
  try{
   const r=await fetch("https://raw.githubusercontent.com/open-admin-data/bangladesh-administrative-divisions/main/data/hierarchy.json");
   if(!r.ok)throw Error("Location list load failed");
   const json=await r.json();geoData=Array.isArray(json.data)?json.data:[];
   if(!geoData.length)throw Error("Empty location data");
-  const allDistricts=[];
-  geoData.forEach(div=>(div.district||[]).forEach(d=>allDistricts.push({division:div,district:d})));
-  allDistricts.sort((a,b)=>a.district.name.local.localeCompare(b.district.name.local,"bn"));
-  allDistricts.forEach(x=>district.add(new Option(x.district.name.local,x.district.id)));
-  district.disabled=false;
+
+  division.innerHTML='<option value="">বিভাগ নির্বাচন করুন</option>';
+  geoData.forEach(div=>division.add(new Option(div.name.local,div.id)));
+  division.disabled=false;
+
+  division.onchange=()=>{
+   const foundDivision=geoData.find(d=>String(d.id)===String(division.value));
+   district.innerHTML='<option value="">জেলা নির্বাচন করুন</option>';
+   thana.innerHTML='<option value="">আগে জেলা নির্বাচন করুন</option>';
+   thana.disabled=true;
+
+   (foundDivision?.district||[]).slice().sort((a,b)=>a.name.local.localeCompare(b.name.local,"bn"))
+    .forEach(d=>district.add(new Option(d.name.local,d.id)));
+   district.disabled=!foundDivision;
+   updateCheckoutTotal();
+  };
+
   district.onchange=()=>{
-   const found=allDistricts.find(x=>x.district.id===district.value);
+   const foundDivision=geoData.find(d=>String(d.id)===String(division.value));
+   const foundDistrict=(foundDivision?.district||[]).find(d=>String(d.id)===String(district.value));
    thana.innerHTML='<option value="">উপজেলা / থানা নির্বাচন</option>';
-   if(found&&norm(found.district.name.local)==="ঢাকা"){
+
+   if(foundDistrict&&norm(foundDistrict.name.local)==="ঢাকা"){
     const city=[["উত্তরা","uttara"],["মিরপুর","mirpur"],["পল্লবী","pallabi"],["কাফরুল","kafrul"],["গুলশান","gulshan"],["বনানী","banani"],["বাড্ডা","badda"],["রামপুরা","rampura"],["খিলক্ষেত","khilkhet"],["তেজগাঁও","tejgaon"],["মোহাম্মদপুর","mohammadpur"],["আদাবর","adabor"],["ধানমন্ডি","dhanmondi"],["কলাবাগান","kalabagan"],["হাতিরঝিল","hatirjheel"],["মতিঝিল","motijheel"],["পল্টন","paltan"],["শাহবাগ","shahbagh"],["রমনা","ramna"],["লালবাগ","lalbagh"],["ওয়ারী","wari"],["সূত্রাপুর","sutrapur"],["যাত্রাবাড়ী","jatrabari"],["খিলগাঁও","khilgaon"],["সবুজবাগ","sabujbagh"],["কামরাঙ্গীরচর","kamrangirchar"],["শ্যামপুর","shyampur"],["কোতোয়ালি","kotwali"],["ডেমরা","demra"]];
     city.forEach(([n,c])=>thana.add(new Option("ঢাকা সিটি — "+n,"city:"+c)));
    }
-   (found?.district.upazila||[]).forEach(u=>thana.add(new Option(u.name.local,u.id)));
-   thana.disabled=thana.options.length<=1;updateCheckoutTotal();
+
+   (foundDistrict?.upazila||[]).slice().sort((a,b)=>a.name.local.localeCompare(b.name.local,"bn"))
+    .forEach(u=>thana.add(new Option(u.name.local,u.id)));
+
+   thana.disabled=thana.options.length<=1;
+   updateCheckoutTotal();
   };
- }catch(e){district.innerHTML='<option value="">লোকেশন তালিকা লোড হয়নি — রিফ্রেশ করুন</option>';district.disabled=true;$("orderMessage").textContent="লোকেশন তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";}
+ }catch(e){
+  division.innerHTML='<option value="">লোকেশন তালিকা লোড হয়নি — রিফ্রেশ করুন</option>';
+  division.disabled=true;
+  $("orderMessage").textContent="লোকেশন তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+ }
 }
 $("closeCheckoutBtn").onclick=()=>$("checkoutModal").classList.add("hidden");
 $("sendOrderBtn").onclick=async()=>{
  const name=$("customerName").value.trim();
  const phone=$("customerPhone").value.trim();
+ const division=$("division").selectedOptions[0]?.textContent||"";
  const district=$("district").selectedOptions[0]?.textContent||"";
  const thana=$("thana").selectedOptions[0]?.textContent||"";
  const thanaCode=$("thana").value;
@@ -157,12 +181,12 @@ $("sendOrderBtn").onclick=async()=>{
  const msg=$("orderMessage");
  msg.textContent="";
  if(!selectedProduct){msg.textContent="আগে একটি পণ্য নির্বাচন করুন।";return;}
- if(!name||!phone||!district||!thana||!thanaCode||!detail){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
+ if(!name||!phone||!division||!district||!thana||!thanaCode||!detail){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
  if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,""))){msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।";return;}
- const address=`জেলা: ${district}; উপজেলা/থানা: ${thana}; এলাকা ও বিস্তারিত ঠিকানা: ${detail}`;
+ const address=`বিভাগ: ${division}; জেলা: ${district}; উপজেলা/থানা: ${thana}; এলাকা ও বিস্তারিত ঠিকানা: ${detail}`;
  const btn=$("sendOrderBtn");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে...";
  try{
-  const response=await fetch(API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone,address,district,thanaCode,deliveryArea:deliveryZone(),items:[{id:selectedProduct.id,qty:1}]})});
+  const response=await fetch(API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,phone,address,division,district,thanaCode,deliveryArea:deliveryZone(),items:[{id:selectedProduct.id,qty:1}]})});
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.success)throw Error(result.message||"অর্ডার জমা হয়নি।");
   msg.innerHTML=`<strong style="color:#52d6a5">অর্ডার সফলভাবে জমা হয়েছে!</strong><br>Order ID: <strong>${esc(result.orderId)}</strong><br>পণ্যের মোট: ${money(result.subtotal)}<br>ডেলিভারি: ${money(result.deliveryCharge)}<br>সর্বমোট: ${money(result.total)}<br>আমরা অর্ডারটি যাচাই করে যোগাযোগ করব।`;
