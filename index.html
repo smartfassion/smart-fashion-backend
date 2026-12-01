@@ -49,12 +49,9 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 <div class="field"><label for="division">বিভাগ *</label><select id="division"><option value="">বিভাগ নির্বাচন</option></select></div>
 <div class="field"><label for="district">জেলা *</label><select id="district" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select></div>
 <div class="field"><label for="thana">উপজেলা / থানা *</label><select id="thana" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
-<div class="field"><label for="deliveryArea">ডেলিভারি জোন *</label><select id="deliveryArea"><option value="">আগে ঠিকানা নির্বাচন করুন</option><option value="inside_dhaka">ঢাকা সিটির ভেতরে — ৳৭০</option><option value="outside_dhaka">ঢাকা সিটির বাইরে — ৳১৩০</option></select><p class="hint">ঠিকানা অনুযায়ী জোন নির্বাচন করুন। ঢাকা জেলা হলেই ৳৭০ নয়।</p></div>
-<div class="field"><label for="area">এলাকা / গ্রাম / মহল্লা *</label><input id="area" maxlength="120" placeholder="যেমন: উত্তরা সেক্টর ৭ / কালিয়াকৈর"></div>
-<div class="field full"><label for="customerAddress">বাড়ি, রোড, ব্লক ও বিস্তারিত ঠিকানা *</label><textarea id="customerAddress" rows="2" maxlength="500" placeholder="বাড়ি/রোড/গ্রাম এবং চেনার মতো ঠিকানা"></textarea></div>
-<div class="field full"><label for="instructions">বিশেষ নির্দেশনা (ঐচ্ছিক)</label><input id="instructions" maxlength="150" placeholder="ডেলিভারির জন্য অতিরিক্ত তথ্য"></div>
+<div class="field full"><label for="area">যে এলাকা / জায়গায় পণ্য রিসিভ করবেন *</label><input id="area" maxlength="120" placeholder="এলাকা, মহল্লা, গ্রাম বা পরিচিত জায়গার নাম"></div>
 </div>
-<div class="panel" style="margin:15px 0;padding:13px"><div id="checkoutItems"></div><p id="deliveryText" class="status">ডেলিভারি জোন নির্বাচন করুন</p><div class="total" id="checkoutTotal">সর্বমোট: —</div></div>
+<div class="panel" style="margin:15px 0;padding:13px"><div id="checkoutItems"></div><p id="deliveryText" class="status">এলাকা নির্বাচন করলে ডেলিভারি চার্জ স্বয়ংক্রিয় হবে</p><div class="total" id="checkoutTotal">সর্বমোট: —</div></div>
 <div class="actions"><button id="sendOrderBtn">অর্ডার কনফার্ম করুন</button><button class="secondary" id="closeCheckoutBtn">বন্ধ</button></div><p id="orderMessage" class="status" aria-live="polite"></p>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -138,11 +135,9 @@ function deliveryCharge(){return deliveryZone()==="inside_dhaka"?70:130;}
 function updateCheckoutTotal(){
  const hasAddress=!!($("district").value&&$("thana").value&&$("area").value.trim());
  const fee=hasAddress?deliveryCharge():0;
- $("deliveryArea").value=hasAddress?deliveryZone():"";
- $("deliveryArea").disabled=true;
  $("deliveryText").textContent=hasAddress
-  ?(fee===70?"ঢাকা সিটির নির্ধারিত এলাকা — ডেলিভারি চার্জ: ":"ঢাকা সিটির বাইরে — ডেলিভারি চার্জ: ")+money(fee)
-  :"জেলা, উপজেলা/থানা ও এলাকা লিখুন";
+  ?(fee===70?"ঢাকা সিটির নির্ধারিত এলাকা — ডেলিভারি চার্জ: ":"ঢাকার বাইরে — ডেলিভারি চার্জ: ")+money(fee)
+  :"বিভাগ, জেলা, উপজেলা/থানা ও এলাকা লিখুন";
  $("checkoutTotal").textContent="সর্বমোট: "+money(subtotal()+fee);
 }
 $("division").addEventListener("change",updateCheckoutTotal);
@@ -219,12 +214,12 @@ function openCheckout(){
 function orderNow(id){const p=products.find(x=>x.id===id);if(!p||!p.inStock)return;cart=[{...p,qty:1}];renderCart();openCheckout();}
 $("checkoutBtn").onclick=openCheckout;$("closeCheckoutBtn").onclick=()=>$("checkoutModal").classList.add("hidden");
 $("sendOrderBtn").onclick=async()=>{
- const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),division=$("division").selectedOptions[0]?.textContent||"",district=$("district").selectedOptions[0]?.textContent||"",thana=$("thana").selectedOptions[0]?.textContent||"",area=$("area").value.trim(),address=$("customerAddress").value.trim(),notes=$("instructions").value.trim(),deliveryArea=$("deliveryArea").value;
+ const name=$("customerName").value.trim(),phone=$("customerPhone").value.trim(),division=$("division").selectedOptions[0]?.textContent||"",district=$("district").selectedOptions[0]?.textContent||"",thana=$("thana").selectedOptions[0]?.textContent||"",area=$("area").value.trim(),deliveryArea=deliveryZone();
  const msg=$("orderMessage");msg.textContent="";
  if(!cart.length){msg.textContent="কার্ট খালি।";return;}
- if(!name||!phone||!division||!district||!thana||!area||!address||!deliveryArea){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
+ if(!name||!phone||!division||!district||!thana||!area){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
  if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,""))){msg.textContent="সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।";return;}
- const fullAddress=`বিভাগ: ${division}; জেলা: ${district}; উপজেলা/থানা: ${thana}; এলাকা: ${area}; ঠিকানা: ${address}${notes?"; নির্দেশনা: "+notes:""}`;
+ const fullAddress=`বিভাগ: ${division}; জেলা: ${district}; উপজেলা/থানা: ${thana}; রিসিভ করার এলাকা: ${area}`;
  const payload={name,phone,address:fullAddress,deliveryArea,items:cart.map(p=>({id:p.id,qty:p.qty}))};
  const btn=$("sendOrderBtn");btn.disabled=true;btn.textContent="অর্ডার পাঠানো হচ্ছে...";
  try{
