@@ -19,7 +19,7 @@ button{border:0;border-radius:11px;padding:12px 16px;background:var(--brand);col
 .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.product,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #0002}.product{position:relative}.product img{width:100%;height:205px;object-fit:cover;background:#202c3d}.info{padding:15px}.info h3{margin:0 0 9px;font-size:17px;line-height:1.4}.desc{color:var(--muted);font-size:13px;line-height:1.55;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
 .pricebox{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:12px 0 4px}.oldprice{color:#91a0b4;text-decoration:line-through;font-size:14px}.saleprice{font-size:22px;font-weight:800;color:#b7aaff}.saving{font-size:12px;color:#53d9a9;margin:3px 0}.discount{position:absolute;top:10px;left:10px;background:#b83d50;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:bold}.stock{font-size:12px;color:#54d6a7}.out{color:#ff8585}.info button{width:100%;margin-top:12px}
 .panel{padding:19px;margin:22px 0}.status{font-size:13px;color:var(--muted);margin:10px 0;overflow-wrap:anywhere}.hidden{display:none!important}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:13px;color:#c1cada;margin:0 0 7px}.field.full{grid-column:1/-1}.field textarea{resize:vertical}.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.checkout-fields{grid-template-columns:1fr}.field label{display:block;font-size:13px;color:#c1cada;margin:0 0 7px}.field.full{grid-column:1/-1}.field textarea{resize:vertical}.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px;z-index:10}.modalbox{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:18px;width:100%;max-width:650px;max-height:94vh;overflow:auto}.modalbox h2{margin-bottom:8px}
 .admin-product,.order-card,.event-card{border-top:1px solid var(--line);padding:14px 0}.admin-product input{max-width:180px}.order-card{font-size:14px;line-height:1.65}.order-card strong{color:#c4bcff}.order-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}.order-actions select{max-width:190px}
 footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#c4cee0;font-size:13px}
@@ -55,13 +55,13 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 </main><footer>© Smart Fashion &amp; Gadgets</footer>
 <div class="modal hidden" id="checkoutModal"><div class="modalbox">
 <h2>🧾 অর্ডারের তথ্য</h2><p class="status">নাম, ফোন ও সঠিক ডেলিভারি ঠিকানা দিন।</p>
-<div class="formgrid">
-<div class="field"><label for="customerName">আপনার নাম *</label><input id="customerName" maxlength="100" placeholder="সম্পূর্ণ নাম"></div>
-<div class="field"><label for="customerPhone">মোবাইল নম্বর *</label><input id="customerPhone" type="tel" maxlength="20" placeholder="01XXXXXXXXX"></div>
-<div class="field"><label for="district">জেলা *</label><select id="district" disabled><option value="">জেলা নির্বাচন করুন</option></select></div>
-<div class="field"><label for="thana">উপজেলা / থানা *</label><select id="thana" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
-<div class="field"><label for="area">এলাকা / মহল্লা / গ্রাম *</label><input id="area" maxlength="120" placeholder="আপনার এলাকার নাম"></div>
-<div class="field full"><label for="fullAddress">বাড়ি/রোড নম্বর বা পরিচিত ল্যান্ডমার্কসহ বিস্তারিত ঠিকানা *</label><textarea id="fullAddress" rows="2" maxlength="300" placeholder="বাড়ি নম্বর, রোড, ব্লক, বাজার বা কাছের পরিচিত জায়গা"></textarea></div>
+<div class="formgrid checkout-fields">
+<div class="field full"><label for="customerName">আপনার নাম *</label><input id="customerName" maxlength="100" placeholder="সম্পূর্ণ নাম"></div>
+<div class="field full"><label for="customerPhone">মোবাইল নম্বর *</label><input id="customerPhone" type="tel" maxlength="20" placeholder="01XXXXXXXXX"></div>
+<div class="field full"><label for="district">জেলা *</label><select id="district" disabled><option value="">জেলা নির্বাচন করুন</option></select></div>
+<div class="field full"><label for="thana">উপজেলা / থানা *</label><select id="thana" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
+<div class="field full"><label for="area">এলাকা / মহল্লা / গ্রাম *</label><input id="area" maxlength="120" placeholder="আপনার এলাকার নাম লিখুন"></div>
+<div class="field full"><label for="fullAddress">বিস্তারিত ঠিকানা *</label><textarea id="fullAddress" rows="3" maxlength="300" placeholder="রোড নম্বর, বাড়ি/ফ্ল্যাট নম্বর বা পরিচিত জায়গার নাম লিখুন"></textarea><p class="hint">রোড, বাড়ি/ফ্ল্যাট নম্বর এবং কাছের পরিচিত জায়গার নাম এখানে একসাথে লিখুন।</p></div>
 </div>
 <div class="panel" style="margin:15px 0;padding:13px"><div id="checkoutItem"></div><p id="deliveryText" class="status">এলাকা নির্বাচন করলে ডেলিভারি চার্জ স্বয়ংক্রিয় হবে</p><div class="total" id="checkoutTotal">সর্বমোট: —</div></div>
 <div class="actions"><button id="sendOrderBtn">অর্ডার কনফার্ম করুন</button><button class="secondary" id="closeCheckoutBtn">বন্ধ</button></div><p id="orderMessage" class="status" aria-live="polite"></p>
