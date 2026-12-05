@@ -11,7 +11,7 @@
 header{position:sticky;top:0;z-index:5;background:#101827ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:13px}
 .head{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.logo{font-size:19px;font-weight:800}nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:#e9edff;text-decoration:none;font-size:14px}
 .hero{padding:48px 15px;text-align:center;background:radial-gradient(circle at 80% 10%,#4132a8 0,transparent 35%),linear-gradient(120deg,#101827,#162b48)}.hero h1{margin:0 0 10px;font-size:clamp(26px,5vw,42px)}.hero p{color:#c4cee0;margin:0}
-.offer{max-width:1180px;margin:18px auto 0;padding:0 14px}.offerbox{border:1px solid #6e5be0;background:linear-gradient(110deg,#30256d,#182843);border-radius:16px;padding:16px;text-align:center}.offerbox strong{font-size:18px}.offerbox p{margin:6px 0 0;color:#d9d3ff}
+.offer{max-width:1180px;margin:18px auto 0;padding:0 14px}.offerbox{border:1px solid #6e5be0;background:linear-gradient(110deg,#30256d,#182843);border-radius:16px;padding:16px;text-align:center}.offerbox strong{font-size:18px}.offerbox p{margin:6px 0 0;color:#d9d3ff}.event-countdown{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}.event-countdown span{background:#101827b8;border:1px solid #8d7cff;border-radius:9px;padding:7px 10px;min-width:58px;font-weight:800}.event-countdown small{display:block;font-size:10px;font-weight:400;color:#d9d3ff}.event-live{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:20px;background:#087d60;color:#fff;font-size:12px;font-weight:700}
 .wrap{max-width:1180px;margin:26px auto;padding:0 14px}h2{margin:0 0 16px;font-size:22px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 input,select,textarea{width:100%;padding:12px 13px;border:1px solid #394a61;border-radius:11px;background:var(--panel2);color:var(--text);font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#7869f5;box-shadow:0 0 0 2px #6857db35}input::placeholder,textarea::placeholder{color:#8290a4}.search{flex:1;min-width:190px}
 button{border:0;border-radius:11px;padding:12px 16px;background:var(--brand);color:white;font-weight:700;font-size:14px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#40516a}.danger{background:#b83d50}.success{background:#087d60}
@@ -77,6 +77,76 @@ const $=id=>document.getElementById(id);
 let products=[],selectedProduct=null,category="সব",activeAdmin=null,geoData=[],events=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(n){return "৳"+Number(n||0).toLocaleString("en-US");}
+
+let eventClockTimer=null,eventReloadTimer=null,lastEventPhase="";
+function relevantPublicEvent(){
+ const now=Date.now();
+ const valid=events.filter(e=>{
+  const start=new Date(e.startsAt).getTime(),end=new Date(e.endsAt).getTime();
+  return e.enabled===true&&Number.isFinite(start)&&Number.isFinite(end)&&end>now;
+ });
+ const live=valid.filter(e=>new Date(e.startsAt).getTime()<=now&&new Date(e.endsAt).getTime()>now)
+  .sort((a,b)=>new Date(a.endsAt)-new Date(b.endsAt));
+ if(live.length)return {event:live[0],live:true};
+ valid.sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt));
+ return valid.length?{event:valid[0],live:false}:null;
+}
+function countdownText(ms){
+ const total=Math.max(0,Math.floor(ms/1000));
+ const days=Math.floor(total/86400),hours=Math.floor((total%86400)/3600);
+ const minutes=Math.floor((total%3600)/60),seconds=total%60;
+ return `<div class="event-countdown"><span>${days}<small>দিন</small></span><span>${String(hours).padStart(2,"0")}<small>ঘণ্টা</small></span><span>${String(minutes).padStart(2,"0")}<small>মিনিট</small></span><span>${String(seconds).padStart(2,"0")}<small>সেকেন্ড</small></span></div>`;
+}
+function renderEventBanner(){
+ const box=$("eventBanner");if(!box)return;
+ const selected=relevantPublicEvent();
+ if(!selected){
+  box.innerHTML='<strong>✨ আকর্ষণীয় পণ্য ও অফার</strong><p>পছন্দের পণ্য বেছে সরাসরি অর্ডার করুন</p>';
+  lastEventPhase="none";return;
+ }
+ const {event,live}=selected;
+ const start=new Date(event.startsAt).getTime(),end=new Date(event.endsAt).getTime();
+ const phase=live?"live":"upcoming";
+ const target=live?end:start;
+ const remaining=target-Date.now();
+ box.innerHTML=`<strong>🎉 ${esc(event.name||"বিশেষ অফার")}</strong>
+  <p>${live?"নির্বাচিত পণ্যে অফার এখন চলছে!":"এই অফারটি শুরু হতে বাকি"} ${money(event.discountPrice)} থেকে বিশেষ ছাড়</p>
+  ${live?'<span class="event-live">● অফার চলছে</span>':'<span class="event-live" style="background:#6857db">শীঘ্রই শুরু</span>'}
+  <div class="status" style="margin:8px 0 0;color:#eee">${live?"অফার শেষ হতে বাকি":"অফার শুরু হতে বাকি"}</div>
+  <div id="eventCountdown">${countdownText(remaining)}</div>`;
+ if(lastEventPhase!==phase){
+  lastEventPhase=phase;
+  if(products.length)renderProducts();
+ }
+}
+async function loadPublicEvents(){
+ try{
+  const r=await fetch(API_BASE+"/api/events/active",{cache:"no-store"});
+  const d=await r.json();
+  if(!r.ok||!d.success)throw Error(d.message||"Public event API "+r.status);
+  events=Array.isArray(d.events)?d.events:[];
+  renderEventBanner();
+  if(products.length)renderProducts();
+ }catch(e){
+  console.warn("Public events could not be loaded:",e.message);
+  events=events.filter(x=>x.enabled===true);
+  renderEventBanner();
+ }
+}
+function startEventClock(){
+ if(eventClockTimer)clearInterval(eventClockTimer);
+ if(eventReloadTimer)clearInterval(eventReloadTimer);
+ eventClockTimer=setInterval(()=>{
+  const selected=relevantPublicEvent();
+  if(!selected){renderEventBanner();return;}
+  const target=selected.live?new Date(selected.event.endsAt).getTime():new Date(selected.event.startsAt).getTime();
+  const countdown=$("eventCountdown");
+  if(countdown)countdown.innerHTML=countdownText(target-Date.now());
+  if(target-Date.now()<=0)loadPublicEvents();
+ },1000);
+ eventReloadTimer=setInterval(loadPublicEvents,60000);
+}
+
 function productImage(p){let x=p.image||p.imageUrl||p.image_url||p.thumbnail||p.featuredImage||p.featured_image||"";if(!x&&Array.isArray(p.images))x=p.images[0]||"";if(typeof x==="object"&&x)x=x.url||x.src||"";return typeof x==="string"?x:"";}
 function productCategory(p){let x=p.category||p.categories||"Gadgets";if(Array.isArray(x))x=x[0]||"Gadgets";if(typeof x==="object"&&x)x=x.name||x.title||"Gadgets";return String(x);}
 function normalizeProduct(p){
@@ -94,7 +164,7 @@ async function loadProducts(){
  if(activeAdmin){renderAdminProducts();renderEventProductChoices();}
  }catch(e){$("loading").textContent="পণ্য লোড হয়নি: "+e.message;$("empty").classList.remove("hidden");}
 }
-function activeEventFor(p){const now=Date.now();return events.find(e=>e.enabled!==false&&(!e.startsAt||new Date(e.startsAt).getTime()<=now)&&(!e.endsAt||new Date(e.endsAt).getTime()>now)&&(e.productIds||[]).map(String).includes(p.id));}
+function activeEventFor(p){const now=Date.now();return events.find(e=>e.enabled===true&&new Date(e.startsAt).getTime()<=now&&new Date(e.endsAt).getTime()>now&&(e.productIds||[]).map(String).includes(p.id)&&Number.isFinite(Number(e.discountPrice))&&Number(e.discountPrice)>=0&&Number(e.discountPrice)<Number(p.salePrice));}
 function shownPrice(p){const ev=activeEventFor(p);return ev?Number(ev.discountPrice??p.salePrice):p.salePrice;}
 function renderProducts(){
  const q=$("search").value.trim().toLowerCase();let rows=products.filter(p=>(category==="সব"||p.category.toLowerCase().includes(category.toLowerCase()))&&p.name.toLowerCase().includes(q));
@@ -153,7 +223,7 @@ function renderEventProductChoices(){
  const previouslyChecked=new Set([...box.querySelectorAll(".event-product-check:checked")].map(x=>String(x.value)));
  box.innerHTML=products.map(p=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:5px 12px 5px 0"><input type="checkbox" class="event-product-check" value="${esc(p.id)}" style="width:auto"${previouslyChecked.has(String(p.id))?" checked":""}>${esc(p.name)}</label>`).join("")||"কোনো পণ্য নেই";
 }
-async function loadEvents(){if(!activeAdmin)return;try{const d=await adminFetch("/api/admin/events");events=d.events||[];renderProducts();renderAdminEvents();}catch(e){$("eventMessage").textContent="ইভেন্ট লোড হয়নি: "+e.message+" — Backend event API প্রয়োজন।";}}
+async function loadEvents(){if(!activeAdmin)return;try{const d=await adminFetch("/api/admin/events");events=d.events||[];renderEventBanner();renderProducts();renderAdminEvents();}catch(e){$("eventMessage").textContent="ইভেন্ট লোড হয়নি: "+e.message+" — Backend event API প্রয়োজন।";}}
 function renderAdminEvents(){$("adminEvents").innerHTML=events.map(e=>`<div class="event-card"><b>${esc(e.name||"ইভেন্ট")}</b><br>ছাড়ের দাম: ${money(e.discountPrice)}<br>সময়: ${esc(e.startsAt||"")} – ${esc(e.endsAt||"")}<br>অবস্থা: ${e.enabled===false?"বন্ধ":"চালু"}<div class="actions"><button class="secondary" data-toggleevent="${esc(e.id)}" data-enabled="${e.enabled===false?"false":"true"}">${e.enabled===false?"চালু করুন":"বন্ধ করুন"}</button></div></div>`).join("")||"এখন কোনো ইভেন্ট নেই।";
  $("adminEvents").querySelectorAll("[data-toggleevent]").forEach(b=>b.onclick=async()=>{try{await adminFetch("/api/admin/events/"+encodeURIComponent(b.dataset.toggleevent),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:b.dataset.enabled==="false"})});await loadEvents();}catch(e){$("eventMessage").textContent=e.message;}});
 }
@@ -240,6 +310,6 @@ async function loadAdminOrders(){
  }catch(e){$("ordersMessage").textContent="অর্ডার লোড হয়নি: "+e.message;}
 }
 $("reloadOrdersBtn").onclick=loadAdminOrders;
-loadProducts();fillGeo();
+loadPublicEvents();startEventClock();loadProducts();fillGeo();
 </script>
 </body></html>
