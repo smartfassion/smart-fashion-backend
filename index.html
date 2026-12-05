@@ -148,14 +148,53 @@ function renderAdminProducts(){
 }
 async function savePrices(i){const p=products[i],originalPrice=Number($("old-"+i).value),salePrice=Number($("sale-"+i).value);if(!Number.isFinite(originalPrice)||!Number.isFinite(salePrice)||originalPrice<0||salePrice<0||salePrice>originalPrice){$("adminMessage").textContent="সঠিক দাম দিন। বিক্রয়মূল্য পুরোনো দামের সমান বা কম হতে হবে।";return;}
  try{await adminFetch("/api/products/"+encodeURIComponent(p.id)+"/price",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({originalPrice,salePrice})});p.originalPrice=originalPrice;p.salePrice=salePrice;p.price=salePrice;renderProducts();renderAdminProducts();$("adminMessage").textContent="পুরোনো ও বিক্রয়মূল্য সংরক্ষণ হয়েছে।";}catch(e){$("adminMessage").textContent="দাম সংরক্ষণ হয়নি: "+e.message+".";}}
-function renderEventProductChoices(){$("eventProductChoices").innerHTML=products.map(p=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:5px 12px 5px 0"><input type="checkbox" class="event-product-check" value="${esc(p.id)}" style="width:auto">${esc(p.name)}</label>`).join("")||"কোনো পণ্য নেই";}
+function renderEventProductChoices(){
+ const box=$("eventProductChoices");
+ const previouslyChecked=new Set([...box.querySelectorAll(".event-product-check:checked")].map(x=>String(x.value)));
+ box.innerHTML=products.map(p=>`<label style="display:inline-flex;align-items:center;gap:6px;margin:5px 12px 5px 0"><input type="checkbox" class="event-product-check" value="${esc(p.id)}" style="width:auto"${previouslyChecked.has(String(p.id))?" checked":""}>${esc(p.name)}</label>`).join("")||"কোনো পণ্য নেই";
+}
 async function loadEvents(){if(!activeAdmin)return;try{const d=await adminFetch("/api/admin/events");events=d.events||[];renderProducts();renderAdminEvents();}catch(e){$("eventMessage").textContent="ইভেন্ট লোড হয়নি: "+e.message+" — Backend event API প্রয়োজন।";}}
 function renderAdminEvents(){$("adminEvents").innerHTML=events.map(e=>`<div class="event-card"><b>${esc(e.name||"ইভেন্ট")}</b><br>ছাড়ের দাম: ${money(e.discountPrice)}<br>সময়: ${esc(e.startsAt||"")} – ${esc(e.endsAt||"")}<br>অবস্থা: ${e.enabled===false?"বন্ধ":"চালু"}<div class="actions"><button class="secondary" data-toggleevent="${esc(e.id)}" data-enabled="${e.enabled===false?"false":"true"}">${e.enabled===false?"চালু করুন":"বন্ধ করুন"}</button></div></div>`).join("")||"এখন কোনো ইভেন্ট নেই।";
  $("adminEvents").querySelectorAll("[data-toggleevent]").forEach(b=>b.onclick=async()=>{try{await adminFetch("/api/admin/events/"+encodeURIComponent(b.dataset.toggleevent),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:b.dataset.enabled==="false"})});await loadEvents();}catch(e){$("eventMessage").textContent=e.message;}});
 }
-$("saveEventBtn").onclick=async()=>{const name=$("eventName").value.trim(),discountPrice=Number($("eventPrice").value),startAt=$("eventStart").value,endAt=$("eventEnd").value,productIds=[...document.querySelectorAll(".event-product-check:checked")].map(x=>x.value),enabled=$("eventEnabled").checked;
- if(!name||!Number.isFinite(discountPrice)||discountPrice<0||!startAt||!endAt||new Date(endAt)<=new Date(startAt)||!productIds.length){$("eventMessage").textContent="ইভেন্টের নাম, সঠিক ছাড়ের দাম, শুরু/শেষ সময় ও অন্তত একটি পণ্য নির্বাচন করুন।";return;}
- try{await adminFetch("/api/admin/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,discountPrice,startsAt:new Date(startAt).toISOString(),endsAt:new Date(endAt).toISOString(),productIds,enabled})});$("eventMessage").textContent="ইভেন্ট সংরক্ষণ হয়েছে।";$("eventName").value="";$("eventPrice").value="";await loadEvents();}catch(e){$("eventMessage").textContent="ইভেন্ট সংরক্ষণ হয়নি: "+e.message+" — Backend event API প্রয়োজন।";}};
+$("saveEventBtn").onclick=async()=>{
+ const name=$("eventName").value.trim();
+ const rawPrice=$("eventPrice").value.trim();
+ const discountPrice=Number(rawPrice);
+ const startAt=$("eventStart").value;
+ const endAt=$("eventEnd").value;
+ const productIds=[...$("eventProductChoices").querySelectorAll(".event-product-check:checked")].map(x=>String(x.value).trim()).filter(Boolean);
+ const enabled=$("eventEnabled").checked;
+ const startDate=new Date(startAt);
+ const endDate=new Date(endAt);
+
+ if(!name){$("eventMessage").textContent="ইভেন্টের নাম লিখুন।";$("eventName").focus();return;}
+ if(rawPrice===""||!Number.isFinite(discountPrice)||discountPrice<0){$("eventMessage").textContent="সঠিক ছাড়ের দাম লিখুন।";$("eventPrice").focus();return;}
+ if(!startAt||!Number.isFinite(startDate.getTime())){$("eventMessage").textContent="ইভেন্টের শুরুর সময় নির্বাচন করুন।";$("eventStart").focus();return;}
+ if(!endAt||!Number.isFinite(endDate.getTime())){$("eventMessage").textContent="ইভেন্টের শেষের সময় নির্বাচন করুন।";$("eventEnd").focus();return;}
+ if(endDate.getTime()<=startDate.getTime()){$("eventMessage").textContent="শেষের সময় শুরুর সময়ের পরে হতে হবে।";$("eventEnd").focus();return;}
+ if(!productIds.length){$("eventMessage").textContent="অন্তত একটি পণ্য নির্বাচন করুন। পণ্যের তালিকা না এলে আগে পণ্য লোড হয়েছে কি না দেখুন।";return;}
+
+ const saveButton=$("saveEventBtn");
+ saveButton.disabled=true;
+ saveButton.textContent="সংরক্ষণ হচ্ছে...";
+ $("eventMessage").textContent="ইভেন্ট সংরক্ষণ করা হচ্ছে...";
+ try{
+  await adminFetch("/api/admin/events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,discountPrice,startsAt:startDate.toISOString(),endsAt:endDate.toISOString(),productIds,enabled})});
+  $("eventMessage").textContent="ইভেন্ট সংরক্ষণ হয়েছে।";
+  $("eventName").value="";
+  $("eventPrice").value="";
+  $("eventStart").value="";
+  $("eventEnd").value="";
+  $("eventProductChoices").querySelectorAll(".event-product-check").forEach(x=>x.checked=false);
+  await loadEvents();
+ }catch(e){
+  $("eventMessage").textContent="ইভেন্ট সংরক্ষণ হয়নি: "+e.message+" — Backend event API প্রয়োজন।";
+ }finally{
+  saveButton.disabled=false;
+  saveButton.textContent="ইভেন্ট সংরক্ষণ";
+ }
+};
 $("reloadEventsBtn").onclick=loadEvents;
 async function loadAdminOrders(){
  if(!activeAdmin)return;
