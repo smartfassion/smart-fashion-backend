@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const admin = require('firebase-admin');
-const crypto = require('crypto');
 
 const app = express();
 app.use(express.json({ limit: '200kb' }));
@@ -47,87 +46,6 @@ if (!admin.apps.length) {
 
 const db = () => admin.firestore();
 const serverTime = () => admin.firestore.FieldValue.serverTimestamp();
-
-const FRONTEND_URL = process.env.FRONTEND_URL || 'https://smartfassion.github.io/smart-fashion-backend/';
-
-async function sendAdminPush(title, body, data = {}) {
-  if (!admin.apps.length) return;
-  try {
-    const snapshot = await db().collection('adminPushTokens').get();
-    const jobs = snapshot.docs.map(async doc => {
-      const token = doc.data().token;
-      if (!token) return;
-      try {
-        await admin.messaging().send({
-          token,
-          notification: { title, body },
-          data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])),
-          webpush: {
-            notification: {
-              title,
-              body,
-              icon: FRONTEND_URL + 'icon-192.png',
-              badge: FRONTEND_URL + 'icon-192.png',
-              tag: data.type || 'smart-fashion-update',
-              renotify: true
-            },
-            fcmOptions: { link: data.url || FRONTEND_URL }
-          }
-        });
-      } catch (error) {
-        const code = error.code || '';
-        if (code.includes('registration-token-not-registered') ||
-            code.includes('invalid-registration-token')) {
-          await doc.ref.delete().catch(() => {});
-        } else {
-          console.error('Push send failed:', code, error.message);
-        }
-      }
-    });
-    await Promise.all(jobs);
-  } catch (error) {
-    console.error('Admin push error:', error.message);
-  }
-}
-
-async function trackNewBusinessKoroProducts(rows) {
-  const ids = [...new Set(rows.map(p => productId(p)).filter(Boolean))];
-  if (!ids.length || !admin.apps.length) return;
-  const ref = db().collection('system').doc('productWatch');
-  try {
-    const newlyAdded = await db().runTransaction(async transaction => {
-      const snapshot = await transaction.get(ref);
-      if (!snapshot.exists) {
-        transaction.set(ref, { knownProductIds: ids.slice(-5000), updatedAt: serverTime() });
-        return [];
-      }
-      const known = new Set((snapshot.data().knownProductIds || []).map(String));
-      const added = rows.filter(p => {
-        const id = productId(p);
-        return id && !known.has(id);
-      }).map(p => ({
-        id: productId(p),
-        name: String(p.name || p.title || p.productName || 'নতুন পণ্য')
-      }));
-      transaction.set(ref, {
-        knownProductIds: [...new Set([...known, ...ids])].slice(-5000),
-        updatedAt: serverTime()
-      }, { merge: true });
-      return added;
-    });
-    if (newlyAdded.length) {
-      const names = newlyAdded.slice(0, 3).map(p => p.name).join(', ');
-      const extra = newlyAdded.length > 3 ? 'সহ আরও ' + (newlyAdded.length - 3) + 'টি' : '';
-      await sendAdminPush(
-        '🆕 নতুন পণ্য যোগ হয়েছে',
-        names + extra + ' — ওয়েবসাইটে দেখে নিন।',
-        { type: 'new_product', url: FRONTEND_URL, productIds: newlyAdded.map(p => p.id).join(',') }
-      );
-    }
-  } catch (error) {
-    console.error('Product watch error:', error.message);
-  }
-}
 
 // Only these explicitly listed Dhaka City selections qualify for the Tk 70 rate.
 // Every other valid district/upazila/thana selection is charged Tk 130.
@@ -224,26 +142,6 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/admin/me', requireAdmin, (req, res) => {
   res.json({ success: true, admin: req.adminUser });
-});
-
-app.post('/api/admin/push-token', requireAdmin, async (req, res) => {
-  try {
-    const token = String(req.body.token || '').trim();
-    if (!token || token.length > 4096) {
-      return res.status(400).json({ success: false, message: 'Push token সঠিক নয়।' });
-    }
-    const tokenId = crypto.createHash('sha256').update(token).digest('hex');
-    await db().collection('adminPushTokens').doc(tokenId).set({
-      token,
-      uid: req.adminUser.uid,
-      email: req.adminUser.email || '',
-      updatedAt: serverTime()
-    }, { merge: true });
-    res.json({ success: true, message: 'Push token সংরক্ষণ হয়েছে।' });
-  } catch (error) {
-    console.error('Save push token:', error.message);
-    res.status(500).json({ success: false, message: 'Push token সংরক্ষণ হয়নি।' });
-  }
 });
 
 function getProductRows(result) {
@@ -352,7 +250,6 @@ async function getProductsWithPrices() {
 app.get('/api/products', async (req, res) => {
   try {
     const rows = await getProductsWithPrices();
-    trackNewBusinessKoroProducts(rows).catch(error => console.error('Product notification:', error.message));
     res.json({ success: true, data: rows });
   } catch (e) {
     console.error('Products error:', e);
@@ -640,11 +537,6 @@ app.post('/api/orders', async (req, res) => {
     };
 
     const doc = await db().collection('orders').add(order);
-    sendAdminPush(
-      '🔔 নতুন অর্ডার এসেছে',
-      'Order ID: ' + doc.id + ' | ' + name + ' | মোট ' + total + ' টাকা',
-      { type: 'new_order', orderId: doc.id, url: FRONTEND_URL + '#admin' }
-    ).catch(error => console.error('Order push:', error.message));
     res.status(201).json({
       success: true,
       message: 'অর্ডার গ্রহণ করা হয়েছে।',
