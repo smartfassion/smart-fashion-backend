@@ -127,6 +127,7 @@ app.get('/', (req, res) => {
     message: 'Smart Fashion & Gadgets API',
     health: '/api/health',
     products: '/api/products',
+    publicEvents: '/api/events/active',
     firebase: admin.apps.length > 0
   });
 });
@@ -253,6 +254,49 @@ app.get('/api/products', async (req, res) => {
   } catch (e) {
     console.error('Products error:', e);
     res.status(500).json({ success: false, message: 'Products could not be loaded' });
+  }
+});
+
+// Public: return only enabled events that have not ended.
+// No admin identity, creator, or internal Firestore fields are exposed.
+app.get('/api/events/active', async (req, res) => {
+  try {
+    if (!admin.apps.length) {
+      return res.status(503).json({ success: false, message: 'Event service is not configured' });
+    }
+
+    const snapshot = await db().collection('discountEvents')
+      .where('enabled', '==', true)
+      .get();
+
+    const now = Date.now();
+    const events = snapshot.docs.map(doc => {
+      const data = doc.data() || {};
+      const start = new Date(data.startsAt).getTime();
+      const end = new Date(data.endsAt).getTime();
+
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= now) return null;
+      if (typeof data.name !== 'string' || !Array.isArray(data.productIds)) return null;
+
+      const discountPrice = Number(data.discountPrice);
+      if (!Number.isFinite(discountPrice) || discountPrice < 0) return null;
+
+      return {
+        id: doc.id,
+        name: data.name,
+        discountPrice,
+        startsAt: data.startsAt,
+        endsAt: data.endsAt,
+        productIds: data.productIds.map(String)
+      };
+    }).filter(Boolean);
+
+    events.sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt));
+    res.set('Cache-Control', 'no-store');
+    res.json({ success: true, events });
+  } catch (e) {
+    console.error('Public event list:', e);
+    res.status(500).json({ success: false, message: 'ইভেন্ট লোড করা যায়নি।' });
   }
 });
 
