@@ -53,6 +53,129 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
  .product-event-countdown .event-countdown small{font-size:8px}
 }
 
+
+/* Final responsive product grid: compact, readable and consistent */
+#productsList{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;
+ align-items:stretch;
+}
+#productsList .product{
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ border-radius:15px;
+}
+#productsList .product>img{
+ display:block;
+ width:100%;
+ height:175px;
+ object-fit:contain;
+ background:#fff;
+}
+#productsList .product .info{
+ min-width:0;
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ gap:0;
+ padding:12px;
+}
+#productsList .product .info h3{
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:2;
+ overflow:hidden;
+ min-height:2.65em;
+ margin:0 0 6px;
+ font-size:15px;
+ line-height:1.32;
+ overflow-wrap:anywhere;
+}
+#productsList .product .desc{
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:1;
+ overflow:hidden;
+ font-size:12px;
+ line-height:1.4;
+ margin:0;
+}
+#productsList .product .more-btn{
+ align-self:flex-start;
+ margin:5px 0 0!important;
+ padding:5px 8px;
+ font-size:11px;
+}
+#productsList .product .pricebox{
+ display:flex;
+ align-items:baseline;
+ gap:7px;
+ margin:8px 0 2px;
+}
+#productsList .product .oldprice{font-size:12px}
+#productsList .product .saleprice{font-size:19px}
+#productsList .product .saving{font-size:11px;line-height:1.3;margin:2px 0}
+#productsList .product .stock{font-size:10px;margin-top:3px}
+#productsList .product .discount{
+ top:8px;left:8px;padding:5px 8px;font-size:11px;
+}
+#productsList .product .product-event-countdown{
+ margin:5px 0 2px;padding:5px;border-radius:8px;
+}
+#productsList .product .product-event-countdown strong{
+ font-size:9px;margin-bottom:3px;
+}
+#productsList .product .product-event-countdown .event-countdown{gap:3px}
+#productsList .product .product-event-countdown .event-countdown span{
+ min-width:29px;padding:3px;font-size:10px;
+}
+#productsList .product .product-event-countdown .event-countdown small{font-size:7px}
+#productsList .product .info>button[data-order]{
+ width:100%;
+ margin-top:auto;
+ padding:9px 6px;
+ min-height:36px;
+ border-radius:9px;
+ font-size:12px;
+ line-height:1.2;
+ white-space:normal;
+}
+@media(max-width:900px){
+ #productsList{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+}
+@media(max-width:600px){
+ #productsList{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #productsList .product{border-radius:13px}
+ #productsList .product>img{height:108px}
+ #productsList .product .info{padding:8px}
+ #productsList .product .info h3{
+  font-size:12px;line-height:1.28;min-height:2.56em;margin-bottom:4px;
+ }
+ #productsList .product .desc{font-size:10px;line-height:1.3}
+ #productsList .product .more-btn{font-size:10px;padding:4px 6px;margin-top:4px!important}
+ #productsList .product .pricebox{gap:5px;margin:6px 0 1px}
+ #productsList .product .oldprice{font-size:10px}
+ #productsList .product .saleprice{font-size:16px}
+ #productsList .product .saving{font-size:9px;line-height:1.25}
+ #productsList .product .stock{font-size:9px}
+ #productsList .product .discount{top:6px;left:6px;padding:4px 6px;font-size:9px}
+ #productsList .product .product-event-countdown{padding:4px;margin-top:4px}
+ #productsList .product .product-event-countdown strong{font-size:8px}
+ #productsList .product .product-event-countdown .event-countdown span{min-width:24px;font-size:9px}
+ #productsList .product .info>button[data-order]{
+  font-size:11px;padding:8px 4px;min-height:33px;margin-top:8px;
+ }
+}
+@media(max-width:360px){
+ #productsList{gap:6px}
+ #productsList .product>img{height:96px}
+ #productsList .product .info{padding:7px}
+ #productsList .product .info h3{font-size:11px}
+ #productsList .product .saleprice{font-size:15px}
+}
+
 </style>
 </head>
 <body>
