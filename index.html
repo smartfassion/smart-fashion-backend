@@ -176,16 +176,41 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
  #productsList .product .saleprice{font-size:15px}
 }
 
+
+/* Welcome section at the top of the storefront */
+.welcome-hero{
+ margin:0 0 20px;
+ padding:30px 16px;
+ border:1px solid #34466a;
+ border-radius:0 0 18px 18px;
+ background:radial-gradient(circle at 85% 5%,#5140bd 0,transparent 38%),linear-gradient(125deg,#14213a,#1a3150);
+ box-shadow:0 8px 24px #0003;
+}
+.welcome-hero h1{font-size:clamp(24px,5vw,36px);line-height:1.25;margin:0 0 10px}
+.welcome-hero p{font-size:15px;line-height:1.6;margin:0;color:#e0e7f5}
+.welcome-hero .welcome-sub{margin-top:7px;color:#c4baff;font-size:13px}
+@media(max-width:600px){.welcome-hero{padding:23px 12px;margin-bottom:16px}.welcome-hero h1{font-size:25px}.welcome-hero p{font-size:13px}}
+
 </style>
 </head>
 <body>
 <header><div class="head"><div class="logo">🛍️ Smart Fashion &amp; Gadgets</div><nav><a href="#products" style="font-weight:800;color:#b7aaff">🛍️ পণ্য কিনুন</a><a href="#home">হোম</a><a href="#admin">Admin</a></nav></div></header>
 <main class="wrap">
+
+
+
+
+
+<section class="hero welcome-hero" id="home">
+<h1>🌸 আপনাকে স্বাগতম!</h1>
+<p><strong>Smart Fashion &amp; Gadgets</strong>-এ আপনার পছন্দের পণ্য খুঁজে নিন সহজেই।</p>
+<p class="welcome-sub">আকর্ষণীয় পণ্য • সাশ্রয়ী দাম • Cash on Delivery</p>
+</section>
 <section id="products"><h2>✨ আমাদের পণ্য</h2><div class="toolbar"><input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..."><select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select></div>
 <div class="chips"><button class="active" data-cat="সব">সব পণ্য</button><button data-cat="Fashion">Fashion</button><button data-cat="Gadgets">Gadgets</button></div>
 <p class="status" id="loading">পণ্য লোড হচ্ছে...</p><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
-<section class="hero" id="home"><h1>Smart Fashion &amp; Gadgets</h1><p>আপনার পছন্দের পণ্য কিনুন সহজেই — Cash on Delivery</p></section>
 <div class="offer"><div class="offerbox" id="eventBanner"><strong>✨ আকর্ষণীয় পণ্য ও অফার</strong><p>পছন্দের পণ্য বেছে সরাসরি অর্ডার করুন</p></div></div>
+<section class="panel"><h2>আমাদের সম্পর্কে</h2><p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডার করুন।</p><p>ডেলিভারি চার্জ: ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><p class="status">ঢাকা সিটির বাইরে ঢাকা জেলার এলাকাতেও ৳১৩০ প্রযোজ্য।</p><p>Business Hours: সকাল ৯টা – রাত ১০টা</p><p class="status">অর্ডার: Cash on Delivery (COD)</p><div class="trust"><div>🚚 নির্ধারিত ডেলিভারি চার্জ</div><div>💵 Cash on Delivery</div><div>🎥 সমস্যা হলে আনবক্সিং ভিডিও রাখুন</div></div></section>
 <section class="panel" id="admin"><h2>🔐 Admin Panel</h2><p class="status">শুধু অনুমোদিত ও verified Admin Gmail দিয়ে লগইন করুন।</p>
 <div id="loginArea"><input id="email" type="email" placeholder="Admin Gmail" autocomplete="username"><input id="password" type="password" placeholder="Firebase Password" autocomplete="current-password" style="margin-top:9px"><div class="actions"><button id="loginBtn">Gmail Login</button><button id="resetPasswordBtn" class="secondary">Forgot Password</button><button id="verifyBtn" class="secondary">Verification Email</button></div></div>
 <div id="adminArea" class="hidden"><p id="adminEmail" class="status"></p>
@@ -206,7 +231,6 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 </div><div class="actions"><button id="saveEventBtn">ইভেন্ট সংরক্ষণ</button><button class="secondary" id="reloadEventsBtn">ইভেন্ট রিফ্রেশ</button></div><p id="eventMessage" class="status"></p><div id="adminEvents"></div>
 <hr style="border-color:var(--line);margin:22px 0"><h3>📦 কাস্টমার অর্ডার</h3><button id="reloadOrdersBtn" class="secondary">অর্ডার রিফ্রেশ</button><p id="ordersMessage" class="status"></p><div id="adminOrders"></div></div>
 <p id="adminMessage" class="status" role="status" aria-live="polite"></p></section>
-<section class="panel"><h2>আমাদের সম্পর্কে</h2><p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডার করুন।</p><p>ডেলিভারি চার্জ: ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><p class="status">ঢাকা সিটির বাইরে ঢাকা জেলার এলাকাতেও ৳১৩০ প্রযোজ্য।</p><p>Business Hours: সকাল ৯টা – রাত ১০টা</p><p class="status">অর্ডার: Cash on Delivery (COD)</p><div class="trust"><div>🚚 নির্ধারিত ডেলিভারি চার্জ</div><div>💵 Cash on Delivery</div><div>🎥 সমস্যা হলে আনবক্সিং ভিডিও রাখুন</div></div></section>
 </main><footer>© Smart Fashion &amp; Gadgets</footer>
 <div class="modal hidden" id="checkoutModal"><div class="modalbox">
 <h2>🧾 অর্ডারের তথ্য</h2><p class="status">নাম, ফোন ও সঠিক ডেলিভারি ঠিকানা দিন।</p>
