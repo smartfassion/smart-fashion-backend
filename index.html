@@ -204,13 +204,52 @@ function normalizeProduct(p){
 }
 function safeProduct(p){return !/(stun\s*gun|taser|firearm|pistol|rifle|weapon|অস্ত্র|শক\s*গান)/i.test(p.name+" "+p.description);}
 async function loadProducts(){
- $("loading").textContent="Business Koro থেকে পণ্য লোড হচ্ছে...";
- try{const r=await fetch(API_BASE+"/api/products");const data=await r.json();if(!r.ok||data.success===false)throw Error(data.message||"API "+r.status);
- let rows=Array.isArray(data)?data:Array.isArray(data.data)?data.data:Array.isArray(data.products)?data.products:data.data?.products||[];
- products=rows.map(normalizeProduct).filter(p=>p.id&&safeProduct(p));$("loading").classList.add("hidden");renderProducts();
- if(!rows.length){$("loading").classList.remove("hidden");$("loading").textContent="এখন কোনো পণ্য পাওয়া যায়নি।"}
- if(activeAdmin){renderAdminProducts();renderEventProductChoices();}
- }catch(e){$("loading").textContent="পণ্য লোড হয়নি: "+e.message;$("empty").classList.remove("hidden");}
+ const cacheKey="sfg_products_cache_v1";
+ try{
+  const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+  if(Array.isArray(cached)&&cached.length){
+   products=cached.map(normalizeProduct).filter(p=>p.id&&safeProduct(p));
+   $("loading").classList.add("hidden");
+   renderProducts();
+  }
+ }catch(_){}
+ if(!products.length){
+  $("loading").textContent="Business Koro থেকে পণ্য লোড হচ্ছে...";
+  $("loading").classList.remove("hidden");
+ }
+ let lastError=null;
+ for(let attempt=0;attempt<2;attempt++){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),35000);
+  try{
+   const r=await fetch(API_BASE+"/api/products",{signal:controller.signal,cache:"no-store"});
+   const data=await r.json();
+   if(!r.ok||data.success===false)throw Error(data.message||"API "+r.status);
+   let rows=Array.isArray(data)?data:Array.isArray(data.data)?data.data:Array.isArray(data.products)?data.products:data.data?.products||[];
+   products=rows.map(normalizeProduct).filter(p=>p.id&&safeProduct(p));
+   try{localStorage.setItem(cacheKey,JSON.stringify(products));}catch(_){}
+   $("loading").classList.add("hidden");
+   renderProducts();
+   if(!rows.length){
+    $("loading").classList.remove("hidden");
+    $("loading").textContent="এখন কোনো পণ্য পাওয়া যায়নি।";
+   }
+   if(activeAdmin){renderAdminProducts();renderEventProductChoices();}
+   return;
+  }catch(e){
+   lastError=e;
+   if(attempt===0)await new Promise(resolve=>setTimeout(resolve,1800));
+  }finally{
+   clearTimeout(timer);
+  }
+ }
+ if(products.length){
+  $("loading").classList.remove("hidden");
+  $("loading").textContent="সর্বশেষ পণ্য দেখানো হচ্ছে; নতুন পণ্য আনতে সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।";
+ }else{
+  $("loading").textContent="পণ্য লোড হয়নি: "+(lastError?.name==="AbortError"?"সার্ভার চালু হতে বেশি সময় নিচ্ছে। আবার চেষ্টা করুন।":lastError?.message||"সংযোগ সমস্যা");
+  $("empty").classList.remove("hidden");
+ }
 }
 function activeEventFor(p){const now=Date.now();return events.find(e=>e.enabled===true&&new Date(e.startsAt).getTime()<=now&&new Date(e.endsAt).getTime()>now&&(e.productIds||[]).map(String).includes(p.id)&&Number.isFinite(Number(e.discountPrice))&&Number(e.discountPrice)>=0&&Number(e.discountPrice)<Number(p.salePrice));}
 function shownPrice(p){const ev=activeEventFor(p);return ev?Number(ev.discountPrice??p.salePrice):p.salePrice;}
