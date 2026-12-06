@@ -207,6 +207,7 @@ footer{margin-top:42px;background:#101827;text-align:center;padding:25px;color:#
 .bottom-nav{position:fixed;z-index:40;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#101827f2;border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
 .bottom-nav a,.bottom-nav button{color:#e8eaf2;background:transparent;border:0;text-decoration:none;font-size:11px;padding:5px 7px;width:auto;margin:0;flex:1 0 auto;min-width:54px}
 body{padding-bottom:64px}
+#home,#products,#admin{scroll-margin-top:82px}
 @media(max-width:600px){.video-feed{grid-template-columns:1fr}.video-post video{max-height:68vh}.bottom-nav{display:flex;overflow-x:auto;justify-content:flex-start}}
 
 
@@ -215,7 +216,7 @@ body{padding-bottom:64px}
 .whatsapp-float svg{width:24px;height:24px;flex:none}.whatsapp-float small{display:block;font-size:10px;font-weight:500;opacity:.95}
 @media(max-width:480px){.whatsapp-float{right:10px;bottom:78px;padding:9px 12px;font-size:12px}}
 
-/* Final polish: six equal bottom tabs and compact, consistent product cards */
+/* Final polish: five equal bottom tabs and compact, consistent product cards */
 .bottom-nav{display:flex;justify-content:space-around;gap:2px}
 .bottom-nav a,.bottom-nav button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:10px;line-height:1.35;text-align:center;white-space:nowrap}
 @media(max-width:600px){.bottom-nav{justify-content:space-around;overflow:visible}.bottom-nav a,.bottom-nav button{flex:1 1 0;min-width:0;font-size:10px;padding:6px 1px}}
@@ -241,7 +242,7 @@ body{padding-bottom:64px}
 </style>
 </head>
 <body>
-<header><div class="head"><div class="logo">🛍️ Smart Fashion &amp; Gadgets</div><nav><a href="#videos">🎬 ভিডিও</a><a href="#products" style="font-weight:800;color:#b7aaff">🛍️ পণ্য কিনুন</a><a href="#home">হোম</a><a href="#admin">⚙️ Admin</a><button type="button" class="secondary" id="openCartBtn">🛒 কার্ট <span id="cartCount">0</span></button><button type="button" class="secondary" id="openWishlistBtn">♡ Wishlist</button></nav></div></header>
+<header><div class="head"><div class="logo">🛍️ Smart Fashion &amp; Gadgets</div></div></header>
 <main class="wrap">
 
 
@@ -253,8 +254,7 @@ body{padding-bottom:64px}
 <p><strong>Smart Fashion &amp; Gadgets</strong>-এ আপনার পছন্দের পণ্য খুঁজে নিন সহজেই।</p>
 <p class="welcome-sub">আকর্ষণীয় পণ্য • সাশ্রয়ী দাম • Cash on Delivery</p>
 </section>
-<section id="videos"><h2>🎬 ভিডিও পোস্ট থেকে অর্ডার</h2><p class="status">ভিডিও দেখুন এবং পছন্দ হলে ভিডিওর নিচের Order Now চাপুন।</p><div id="videoFeed" class="video-feed"><p class="status">পণ্যের ভিডিও লোড হচ্ছে...</p></div></section>
-<section id="products"><h2>✨ আমাদের পণ্য</h2><div class="toolbar"><input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..."><select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select></div>
+<section id="products" aria-label="Products"><div class="toolbar"><input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..."><select id="sort"><option value="default">সাধারণ ক্রম</option><option value="low">দাম কম থেকে বেশি</option><option value="high">দাম বেশি থেকে কম</option></select></div>
 <div class="chips"><button class="active" data-cat="সব">সব পণ্য</button><button data-cat="Fashion">Fashion</button><button data-cat="Gadgets">Gadgets</button></div>
 <p class="status" id="loading">পণ্য লোড হচ্ছে...</p><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
 <div class="offer"><div class="offerbox" id="eventBanner"><strong>✨ আকর্ষণীয় পণ্য ও অফার</strong><p>পছন্দের পণ্য বেছে সরাসরি অর্ডার করুন</p></div></div>
@@ -292,7 +292,7 @@ body{padding-bottom:64px}
 <div class="detail-modal hidden" id="cartModal"><div class="detail-box"><button type="button" class="secondary" id="closeCartBtn">✕ বন্ধ</button><h2>🛒 আপনার Cart</h2><div id="cartItems"></div><button type="button" id="cartCheckoutBtn" style="margin-top:12px">Checkout — অর্ডার করুন</button></div></div>
 <div class="detail-modal hidden" id="wishlistModal"><div class="detail-box"><button type="button" class="secondary" id="closeWishlistBtn">✕ বন্ধ</button><h2>♡ Wishlist</h2><div id="wishlistItems"></div></div></div>
 <a class="whatsapp-float" href="https://wa.me/8801403358505" target="_blank" rel="noopener" aria-label="WhatsApp 01403358505"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16.04 3C8.86 3 3.02 8.78 3.02 15.9c0 2.27.6 4.49 1.73 6.43L3 29l6.88-1.7a13.1 13.1 0 0 0 6.16 1.54h.01c7.18 0 13.02-5.79 13.02-12.9A12.8 12.8 0 0 0 16.04 3Zm0 23.65c-1.9 0-3.77-.5-5.4-1.46l-.39-.23-4.08 1.01 1.09-3.94-.26-.4a10.63 10.63 0 0 1-1.64-5.73c0-5.9 4.83-10.7 10.68-10.7 2.84 0 5.52 1.1 7.53 3.12a10.55 10.55 0 0 1 3.13 7.52c0 5.9-4.82 10.7-10.66 10.7Zm5.86-8.02c-.32-.16-1.9-.93-2.2-1.04-.3-.11-.51-.16-.72.16-.21.32-.83 1.04-1.02 1.25-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.59-.95-.84-1.59-1.88-1.78-2.2-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.99-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.43 5.47 4.81.76.33 1.35.53 1.81.68.76.24 1.45.21 2 .13.61-.09 1.9-.77 2.17-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37Z"/></svg><span>WhatsApp<small>01403358505</small></span></a>
-<nav class="bottom-nav"><a href="#home">⌂<br>Home</a><a href="#products">▦<br>Products</a><button type="button" id="bottomWishlistBtn">♡<br>Wishlist</button><button type="button" id="bottomCartBtn">🛒<br>Cart</button><a href="#admin">⚙️<br>Admin</a></nav>
+<nav class="bottom-nav" aria-label="Main navigation"><a href="#home" data-nav-target="home">⌂<br>Home</a><a href="#products" data-nav-target="products">▦<br>Products</a><button type="button" id="bottomWishlistBtn">♡<br>Wishlist</button><button type="button" id="bottomCartBtn">🛒<br>Cart</button><a href="#admin" data-nav-target="admin">⚙️<br>Admin</a></nav>
 <div class="modal hidden" id="checkoutModal"><div class="modalbox">
 <h2>🧾 অর্ডারের তথ্য</h2><p class="status">নাম, ফোন ও সঠিক ডেলিভারি ঠিকানা দিন।</p>
 <h3>Order Summary</h3>
@@ -490,7 +490,7 @@ function renderProducts(){
  $("productsList").querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>openProductDetail(b.dataset.detail));
  $("productsList").querySelectorAll("[data-wish]").forEach(b=>b.onclick=()=>toggleWishlist(b.dataset.wish));
  $("productsList").querySelectorAll("[data-cart]").forEach(b=>b.onclick=()=>addToCart(b.dataset.cart));
- renderVideoFeed();updateStoreCounts();
+ updateStoreCounts();
 }
 let cartIds=[],wishlistIds=[],cartQty={};try{cartIds=JSON.parse(localStorage.getItem("sfg_cart_v1")||"[]");wishlistIds=JSON.parse(localStorage.getItem("sfg_wishlist_v1")||"[]");if(!Array.isArray(cartIds))cartIds=[];if(!Array.isArray(wishlistIds))wishlistIds=[];}catch(_){}
 function saveStoreLists(){try{localStorage.setItem("sfg_cart_v1",JSON.stringify(cartIds));localStorage.setItem("sfg_cart_qty_v1",JSON.stringify(cartQty));localStorage.setItem("sfg_wishlist_v1",JSON.stringify(wishlistIds));}catch(_){}}
@@ -499,7 +499,6 @@ function updateStoreCounts(){const c=$("cartCount");if(c)c.textContent=cartIds.l
 function toggleWishlist(id){id=String(id);wishlistIds=wishlistIds.includes(id)?wishlistIds.filter(x=>x!==id):[...wishlistIds,id];saveStoreLists();updateStoreCounts();}
 function addToCart(id){id=String(id);if(!cartIds.includes(id))cartIds.push(id);cartQty[id]=Math.max(1,Number(cartQty[id]||1));saveStoreLists();updateStoreCounts();}
 function openProductDetail(id){const p=products.find(x=>x.id===String(id));if(!p)return;const v=p.videoUrl&&/^https?:\/\//i.test(p.videoUrl)?`<video controls playsinline preload="metadata" src="${esc(p.videoUrl)}"></video>`:"";$("productDetailContent").innerHTML=`<img src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}">${v}<h2>${esc(p.name)}</h2><div class="pricebox">${p.originalPrice>shownPrice(p)?`<span class="oldprice">${money(p.originalPrice)}</span>`:""}<span class="saleprice">${money(shownPrice(p))}</span></div><p>${esc(p.description||"বিস্তারিত তথ্য শীঘ্রই যোগ করা হবে।")}</p><p class="status">🚚 ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><div class="detail-actions"><button data-detail-order="${esc(p.id)}">Order Now →</button><button class="secondary" data-detail-cart="${esc(p.id)}">🛒 Cart-এ যোগ</button><button class="secondary" data-detail-wish="${esc(p.id)}">♡ Wishlist</button></div>`;$("productDetailModal").classList.remove("hidden");$("productDetailContent").querySelector("[data-detail-order]").onclick=()=>{$("productDetailModal").classList.add("hidden");orderNow(p.id);};$("productDetailContent").querySelector("[data-detail-cart]").onclick=()=>addToCart(p.id);$("productDetailContent").querySelector("[data-detail-wish]").onclick=()=>toggleWishlist(p.id);}
-function renderVideoFeed(){const box=$("videoFeed");if(!box)return;const rows=products.filter(p=>p.videoUrl&&/^https?:\/\//i.test(p.videoUrl));box.innerHTML=rows.length?rows.map(p=>`<article class="video-post"><video controls playsinline preload="metadata" src="${esc(p.videoUrl)}" poster="${esc(p.image||"")}"></video><div class="video-info"><b>${esc(p.name)}</b><div class="saleprice">${money(shownPrice(p))}</div><button data-video-order="${esc(p.id)}">এখনই অর্ডার করুন →</button></div></article>`).join(""):"<p class=\"status\">এখনো কোনো পণ্যের ভিডিও পাওয়া যায়নি। Business Koro/API পণ্যের তথ্যের সঙ্গে videoUrl বা video_url যোগ হলে এখানে ভিডিও পোস্ট ও Order Now বাটন দেখা যাবে।</p>";box.querySelectorAll("[data-video-order]").forEach(b=>b.onclick=()=>orderNow(b.dataset.videoOrder));}
 function renderListModal(type){const ids=type==="cart"?cartIds:wishlistIds,box=$(type==="cart"?"cartItems":"wishlistItems");const list=ids.map(id=>products.find(p=>p.id===id)).filter(Boolean);box.innerHTML=list.length?list.map(p=>`<div class="order-card"><b>${esc(p.name)}</b> — ${money(shownPrice(p))}${type==="cart"?`<div class="detail-actions"><button class="secondary" data-qty-minus="${esc(p.id)}">−</button><b>${Number(cartQty[p.id]||1)}</b><button class="secondary" data-qty-plus="${esc(p.id)}">+</button><button class="secondary" data-list-remove="${esc(p.id)}">বাদ দিন</button></div>`:`<div class="detail-actions"><button data-list-order="${esc(p.id)}">Order Now</button><button class="secondary" data-list-remove="${esc(p.id)}">বাদ দিন</button></div>`}</div>`).join(""):`<p class="status">তালিকা খালি।</p>`;box.querySelectorAll("[data-list-order]").forEach(b=>b.onclick=()=>{$("wishlistModal").classList.add("hidden");orderNow(b.dataset.listOrder);});box.querySelectorAll("[data-qty-minus]").forEach(b=>b.onclick=()=>{const id=b.dataset.qtyMinus;cartQty[id]=Math.max(1,Number(cartQty[id]||1)-1);saveStoreLists();renderListModal("cart");});box.querySelectorAll("[data-qty-plus]").forEach(b=>b.onclick=()=>{const id=b.dataset.qtyPlus;cartQty[id]=Math.min(99,Number(cartQty[id]||1)+1);saveStoreLists();renderListModal("cart");});box.querySelectorAll("[data-list-remove]").forEach(b=>b.onclick=()=>{if(type==="cart"){cartIds=cartIds.filter(x=>x!==b.dataset.listRemove);delete cartQty[b.dataset.listRemove];}else wishlistIds=wishlistIds.filter(x=>x!==b.dataset.listRemove);saveStoreLists();renderListModal(type);updateStoreCounts();});}
 $("openCartBtn").onclick=$("bottomCartBtn").onclick=()=>{$("cartModal").classList.remove("hidden");renderListModal("cart");};
 $("openWishlistBtn").onclick=$("bottomWishlistBtn").onclick=()=>{$("wishlistModal").classList.remove("hidden");renderListModal("wishlist");};
@@ -559,6 +558,17 @@ $("adminInfoTab").onclick=()=>showAdminTab("info");
 $("adminWorkTab").onclick=()=>showAdminTab("work");
 document.querySelectorAll('a[href="#admin"]').forEach(a=>a.addEventListener("click",()=>showAdminTab("info")));
 showAdminTab("info");
+// Bottom navigation: reliable Home / Products / Admin navigation.
+document.querySelectorAll('.bottom-nav [data-nav-target]').forEach(link=>{
+ link.addEventListener('click',event=>{
+  event.preventDefault();
+  const target=link.dataset.navTarget;
+  if(target==='admin')showAdminTab('info');
+  const section=document.getElementById(target);
+  if(section)section.scrollIntoView({behavior:'smooth',block:'start'});
+  if(history.replaceState)history.replaceState(null,'','#'+target);
+ });
+});
 // Bottom navigation has no Call shortcut; contact remains available through WhatsApp.
 /* Firebase sign-in; all privileged actions are verified by Render backend. */
 async function backendAdmin(user){const token=await user.getIdToken(true);const r=await fetch(API_BASE+"/api/admin/me",{headers:{Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Admin অনুমোদিত নয়");return d.admin||{};}
