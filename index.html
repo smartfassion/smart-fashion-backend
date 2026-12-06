@@ -210,6 +210,7 @@ body{padding-bottom:64px}
 @media(max-width:600px){.video-feed{grid-template-columns:1fr}.video-post video{max-height:68vh}.bottom-nav{display:flex;overflow-x:auto;justify-content:flex-start}}
 
 
+.admin-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 16px}.admin-tab{flex:1;min-width:140px;background:#26364d;border:1px solid #455873}.admin-tab.active{background:var(--brand);border-color:#9488ff;box-shadow:0 0 0 2px #6857db30}.admin-tabs [aria-selected="true"]{font-weight:800}
 .whatsapp-float{position:fixed;right:14px;bottom:82px;z-index:45;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:999px;background:#16a765;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 8px 24px #0006}
 .whatsapp-float svg{width:24px;height:24px;flex:none}.whatsapp-float small{display:block;font-size:10px;font-weight:500;opacity:.95}
 @media(max-width:480px){.whatsapp-float{right:10px;bottom:78px;padding:9px 12px;font-size:12px}}
@@ -234,10 +235,16 @@ body{padding-bottom:64px}
 <p class="status" id="loading">পণ্য লোড হচ্ছে...</p><div class="products" id="productsList"></div><p class="status hidden" id="empty">কোনো পণ্য পাওয়া যায়নি।</p></section>
 <div class="offer"><div class="offerbox" id="eventBanner"><strong>✨ আকর্ষণীয় পণ্য ও অফার</strong><p>পছন্দের পণ্য বেছে সরাসরি অর্ডার করুন</p></div></div>
 <section class="panel"><h2>আমাদের সম্পর্কে</h2><p>Smart Fashion &amp; Gadgets-এ আপনাকে স্বাগতম। পছন্দের পণ্য বেছে অর্ডার করুন।</p><p>ডেলিভারি চার্জ: ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><p class="status">ঢাকা সিটির বাইরে ঢাকা জেলার এলাকাতেও ৳১৩০ প্রযোজ্য।</p><p>Business Hours: সকাল ৯টা – রাত ১০টা</p><p class="status">অর্ডার: Cash on Delivery (COD)</p><div class="trust"><div>🚚 নির্ধারিত ডেলিভারি চার্জ</div><div>💵 Cash on Delivery</div><div>🎥 সমস্যা হলে আনবক্সিং ভিডিও রাখুন</div></div></section>
-<section class="panel" id="admin"><h2>⚙️ Admin</h2>
+<section class="panel" id="admin"><h2>⚙️ Admin Information</h2>
+<div class="admin-tabs" role="tablist" aria-label="Admin Menu"><button type="button" id="adminInfoTab" class="admin-tab active" aria-selected="true">ℹ️ Admin Information</button><button type="button" id="adminWorkTab" class="admin-tab" aria-selected="false">⚙️ Admin কাজ</button></div>
+<div id="adminInfoPane" role="tabpanel">
+<div id="adminInfoStatus" class="status">Admin Information: এখানে Admin Login ও Password Reset-এর তথ্য থাকবে। Admin-এর কাজগুলো আলাদা “Admin কাজ” ট্যাবে থাকবে।</div>
 <div id="loginArea"><h3>🔐 Admin Login</h3><p class="status">শুধু অনুমোদিত ও verified Admin Gmail দিয়ে লগইন করুন।</p><input id="email" type="email" placeholder="Admin Gmail" autocomplete="username"><input id="password" type="password" placeholder="Firebase Password" autocomplete="current-password" style="margin-top:9px"><div class="actions"><button id="loginBtn">Gmail Login</button><button id="resetPasswordBtn" class="secondary">Forgot Password</button><button id="verifyBtn" class="secondary">Verification Email</button></div><p id="loginMessage" class="status" role="status" aria-live="polite"></p>
 <div class="panel" style="margin:14px 0 0;padding:14px"><h3>🔑 Admin Password Change</h3><p class="status">Admin Gmail লিখে Password Reset Link পাঠান। ইমেইলের লিংক থেকে নতুন Password সেট করুন।</p><input id="passwordResetEmail" type="email" placeholder="Admin Gmail" autocomplete="email"><div class="actions"><button type="button" id="sendPasswordResetTabBtn">Reset Link পাঠান</button></div><p id="passwordChangeMessage" class="status" role="status" aria-live="polite"></p></div></div>
-<h3 id="adminPanelHeading" class="hidden">Admin Panel</h3>
+</div>
+<div id="adminWorkPane" class="hidden" role="tabpanel">
+<div id="adminLockedNote" class="status">Admin-এর কাজ দেখতে আগে Admin Information ট্যাব থেকে অনুমোদিত Gmail দিয়ে Login করুন।</div>
+<h3 id="adminPanelHeading" class="hidden">⚙️ Admin কাজের প্যানেল</h3>
 <div id="adminArea" class="hidden"><p id="adminEmail" class="status"></p>
 <div id="orderNotice" class="panel hidden" style="border:1px solid #16bd8b;background:#102b2a;margin:12px 0;padding:14px" role="status" aria-live="polite">
  <strong id="orderNoticeTitle">🔔 নতুন অর্ডার এসেছে</strong><p id="orderNoticeText" class="status"></p>
@@ -255,7 +262,7 @@ body{padding-bottom:64px}
 <div class="field full"><label><input id="eventEnabled" type="checkbox" checked style="width:auto;margin-right:7px">ইভেন্ট চালু রাখুন</label></div>
 </div><div class="actions"><button id="saveEventBtn">ইভেন্ট সংরক্ষণ</button><button class="secondary" id="reloadEventsBtn">ইভেন্ট রিফ্রেশ</button></div><p id="eventMessage" class="status"></p><div id="adminEvents"></div>
 <hr style="border-color:var(--line);margin:22px 0"><h3>📦 কাস্টমার অর্ডার</h3><button id="reloadOrdersBtn" class="secondary">অর্ডার রিফ্রেশ</button><p id="ordersMessage" class="status"></p><div id="adminOrders"></div></div>
-<p id="adminMessage" class="status" role="status" aria-live="polite"></p></section>
+<p id="adminMessage" class="status" role="status" aria-live="polite"></p></div></section>
 </main><footer>© Smart Fashion &amp; Gadgets</footer>
 <div class="detail-modal hidden" id="productDetailModal"><div class="detail-box"><button type="button" class="secondary" id="closeDetailBtn">✕ বন্ধ</button><div id="productDetailContent"></div></div></div>
 <div class="detail-modal hidden" id="cartModal"><div class="detail-box"><button type="button" class="secondary" id="closeCartBtn">✕ বন্ধ</button><h2>🛒 আপনার Cart</h2><div id="cartItems"></div><button type="button" id="cartCheckoutBtn" style="margin-top:12px">Checkout — অর্ডার করুন</button></div></div>
@@ -514,14 +521,28 @@ $("sendOrderBtn").onclick=async()=>{
  cartIds=cartIds.filter(id=>!checkoutItems.some(x=>x.product.id===id));checkoutItems.forEach(x=>delete cartQty[x.product.id]);saveStoreLists();updateStoreCounts();selectedProduct=null;checkoutItems=[];btn.classList.add("hidden");
  }catch(e){msg.textContent="অর্ডার পাঠানো যায়নি: "+e.message;}finally{btn.disabled=false;btn.textContent="Order Confirm — অর্ডার কনফার্ম";}
 };
+/* Admin Information এবং Admin কাজ আলাদা ট্যাব */
+function showAdminTab(which){
+ const info=which!=="work";
+ $("adminInfoPane").classList.toggle("hidden",!info);
+ $("adminWorkPane").classList.toggle("hidden",info);
+ $("adminInfoTab").classList.toggle("active",info);
+ $("adminWorkTab").classList.toggle("active",!info);
+ $("adminInfoTab").setAttribute("aria-selected",String(info));
+ $("adminWorkTab").setAttribute("aria-selected",String(!info));
+}
+$("adminInfoTab").onclick=()=>showAdminTab("info");
+$("adminWorkTab").onclick=()=>showAdminTab("work");
+document.querySelectorAll('a[href="#admin"]').forEach(a=>a.addEventListener("click",()=>showAdminTab("info")));
+showAdminTab("info");
 /* Firebase sign-in; all privileged actions are verified by Render backend. */
 async function backendAdmin(user){const token=await user.getIdToken(true);const r=await fetch(API_BASE+"/api/admin/me",{headers:{Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Admin অনুমোদিত নয়");return d.admin||{};}
-async function refreshAdmin(user){if(!user){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");return false;}try{const info=await backendAdmin(user);activeAdmin=user;$("loginArea").classList.add("hidden");$("adminArea").classList.remove("hidden");$("adminPanelHeading").classList.remove("hidden");$("adminEmail").textContent="অনুমোদিত Admin: "+(info.email||user.email||"");renderAdminProducts();renderEventProductChoices();await loadAdminOrders({initial:true});await loadEvents();startOrderPolling();if("Notification" in window&&Notification.permission==="granted"){registerAdminPush(false).catch(e=>console.warn("Push registration:",e.message));} $("adminMessage").textContent="Admin Login সফল।";return true;}catch(e){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");$("loginMessage").textContent=e.message;return false;}}
+async function refreshAdmin(user){if(!user){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");$("adminLockedNote").classList.remove("hidden");$("adminInfoStatus").textContent="Admin Information: Login ও Password Reset এখানে থাকবে। Admin-এর কাজ আলাদা “Admin কাজ” ট্যাবে থাকবে।";showAdminTab("info");return false;}try{const info=await backendAdmin(user);activeAdmin=user;$("loginArea").classList.add("hidden");$("adminArea").classList.remove("hidden");$("adminPanelHeading").classList.remove("hidden");$("adminLockedNote").classList.add("hidden");$("adminInfoStatus").textContent="Login সফল হয়েছে। Admin-এর সব কাজ “Admin কাজ” ট্যাবে রাখা হয়েছে।";$("adminEmail").textContent="অনুমোদিত Admin: "+(info.email||user.email||"");renderAdminProducts();renderEventProductChoices();await loadAdminOrders({initial:true});await loadEvents();startOrderPolling();if("Notification" in window&&Notification.permission==="granted"){registerAdminPush(false).catch(e=>console.warn("Push registration:",e.message));} $("adminMessage").textContent="Admin Login সফল। Admin কাজ ট্যাবে গিয়ে পরিচালনা করুন।";showAdminTab("work");return true;}catch(e){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");$("adminLockedNote").classList.remove("hidden");$("loginMessage").textContent=e.message;showAdminTab("info");return false;}}
 $("loginBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("loginMessage").textContent="Gmail ও Password লিখুন।";return;}try{const c=await auth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){$("loginMessage").textContent="আগে Gmail verification সম্পন্ন করুন।";await auth.signOut();return;}if(!await refreshAdmin(c.user))await auth.signOut();}catch(e){$("loginMessage").textContent="Login হয়নি: "+(e.message||e.code);}};
 $("verifyBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("loginMessage").textContent="Gmail ও Password লিখুন।";return;}try{const c=await auth.signInWithEmailAndPassword(email,password);await c.user.reload();if(c.user.emailVerified)$("loginMessage").textContent="Gmail আগেই verified।";else{await c.user.sendEmailVerification();$("loginMessage").textContent="Verification email পাঠানো হয়েছে। Inbox/Spam দেখুন।";}await auth.signOut();}catch(e){$("loginMessage").textContent=e.message;}};
 $("resetPasswordBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){$("loginMessage").textContent="আগে Gmail লিখুন।";return;}try{await auth.sendPasswordResetEmail(email);$("loginMessage").textContent="Password reset link পাঠানো হয়েছে।";}catch(e){$("loginMessage").textContent=e.message;}};
 $("sendPasswordResetTabBtn").onclick=async()=>{const email=$("passwordResetEmail").value.trim();if(!email){$("passwordChangeMessage").textContent="Admin Gmail লিখুন।";return;}try{await auth.sendPasswordResetEmail(email);$("passwordChangeMessage").textContent="Password reset link পাঠানো হয়েছে। Gmail Inbox/Spam দেখুন। লিংক থেকে নতুন Password সেট করুন।";}catch(e){$("passwordChangeMessage").textContent="Reset link পাঠানো যায়নি: "+e.message;}};
-$("logoutBtn").onclick=()=>auth.signOut();auth.onAuthStateChanged(user=>{if(user)refreshAdmin(user);else{activeAdmin=null;stopOrderPolling();$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");}});
+$("logoutBtn").onclick=()=>auth.signOut();auth.onAuthStateChanged(user=>{if(user)refreshAdmin(user);else{activeAdmin=null;stopOrderPolling();$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");$("adminLockedNote").classList.remove("hidden");$("adminInfoStatus").textContent="Admin Information: Login ও Password Reset এখানে থাকবে। Admin-এর কাজ আলাদা “Admin কাজ” ট্যাবে থাকবে।";showAdminTab("info");}});
 async function adminFetch(path,options={}){if(!activeAdmin)throw Error("Admin login প্রয়োজন");const token=await activeAdmin.getIdToken(true);const r=await fetch(API_BASE+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Request failed");return d;}
 async function registerAdminPush(askPermission=true){
  if(!activeAdmin)throw Error("আগে Admin হিসেবে লগইন করুন।");
