@@ -239,6 +239,9 @@ body{padding-bottom:64px}
  #productsList .product .info>button[data-order]{font-size:10px;padding:7px 4px;min-height:32px}
 }
 
+
+.detail-badges{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.detail-badges span{background:#1b2a40;border:1px solid var(--line);padding:6px 9px;border-radius:20px;font-size:12px;color:#d9d4ff}.detail-description,.detail-quantity{background:#111a2b;border:1px solid var(--line);padding:13px;border-radius:12px;margin:12px 0}.detail-description h3,.detail-quantity b{margin:0 0 8px;display:block}.detail-description p{line-height:1.7;margin:7px 0}.detail-quantity .detail-actions{justify-content:flex-start;align-items:center}.detail-quantity .detail-actions button{min-width:42px;font-size:19px}.detail-quantity .detail-actions strong{min-width:30px;text-align:center;font-size:18px}
+
 </style>
 </head>
 <body>
@@ -327,7 +330,7 @@ const auth=firebase.auth();auth.languageCode="bn";const API_BASE="https://smart-
 const VAPID_PUBLIC_KEY="BEcNGs28kAaALNEkTOnsB8OM0LSW5Yeiip8UZhQCKxjM9ZMLJawxkF1hBzWvGpxp9EyqQHZ_BmUWtz8hWlx2imU";
 let messagingInstance=null,pushMessageListenerReady=false;
 const $=id=>document.getElementById(id);
-let products=[],selectedProduct=null,category="সব",activeAdmin=null,geoData=[],events=[];
+let products=[],selectedProduct=null,category="সব",activeAdmin=null,geoData=[],events=[],detailQty=1,autoOpenedProductLink=false;
 let seenOrderIds=new Set(),orderNotificationInitialized=false,orderPollTimer=null,newOrderCount=0;
 function showOrderNotice(order){
  const box=$("orderNotice");if(!box)return;
@@ -430,6 +433,7 @@ function normalizeProduct(p){
  return {...p,id:String(p.id??p._id??p.productId??p.product_id??""),name:String(p.name??p.title??p.productName??"পণ্য"),originalPrice:regular,salePrice:sale,price:sale,category:productCategory(p),description:String(p.description??p.shortDescription??""),image:productImage(p),videoUrl:String(p.videoUrl??p.video_url??p.video??p.videoLink??p.video_link??""),inStock:p.inStock!==false&&p.isAvailable!==false&&p.stock!==0};
 }
 function safeProduct(p){return !/(stun\s*gun|taser|firearm|pistol|rifle|weapon|অস্ত্র|শক\s*গান)/i.test(p.name+" "+p.description);}
+function openProductFromLink(){if(autoOpenedProductLink)return;const id=new URLSearchParams(location.search).get("product");if(!id)return;const p=products.find(x=>x.id===id);if(p){autoOpenedProductLink=true;openProductDetail(p.id);}}
 async function loadProducts(){
  const cacheKey="sfg_products_cache_v1";
  try{
@@ -438,6 +442,7 @@ async function loadProducts(){
    products=cached.map(normalizeProduct).filter(p=>p.id&&safeProduct(p));
    $("loading").classList.add("hidden");
    renderProducts();
+   openProductFromLink();
   }
  }catch(_){}
  if(!products.length){
@@ -457,6 +462,7 @@ async function loadProducts(){
    try{localStorage.setItem(cacheKey,JSON.stringify(products));}catch(_){}
    $("loading").classList.add("hidden");
    renderProducts();
+   openProductFromLink();
    if(!rows.length){
     $("loading").classList.remove("hidden");
     $("loading").textContent="এখন কোনো পণ্য পাওয়া যায়নি।";
@@ -485,7 +491,7 @@ function renderProducts(){
  if($("sort").value==="low")rows.sort((a,b)=>shownPrice(a)-shownPrice(b));if($("sort").value==="high")rows.sort((a,b)=>shownPrice(b)-shownPrice(a));
  $("productsList").innerHTML=rows.map(p=>{const price=shownPrice(p),old=p.originalPrice;const save=Math.max(0,old-price);const pct=old>0?Math.round(save/old*100):0;return `<article class="product">${pct>0?`<span class="discount">${pct}% ছাড়</span>`:""}<img data-detail="${esc(p.id)}" src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}" onerror="this.src='https://placehold.co/600x400?text=Product'"><div class="info"><h3>${esc(p.name)}</h3><p class="desc">${esc(p.description)}</p>${p.description.length>120?`<button class="more-btn" type="button" data-more="${esc(p.id)}">আরও দেখুন</button>`:""}<div class="pricebox">${old>price?`<span class="oldprice">${money(old)}</span>`:""}<span class="saleprice">${money(price)}</span></div>${save>0?`<div class="saving">সাশ্রয় ${money(save)}${pct?` (${pct}%)`:""}</div>`:""}<div class="${p.inStock?"stock":"stock out"}">${p.inStock?"স্টকে আছে":"স্টক নেই"}</div><button data-order="${esc(p.id)}" ${p.inStock?"":"disabled"}>Order Now →</button><div class="product-actions"><button class="secondary" data-detail="${esc(p.id)}">বিস্তারিত</button><button class="icon-btn" data-wish="${esc(p.id)}">♡</button><button class="icon-btn" data-cart="${esc(p.id)}">🛒</button></div></div></article>`}).join("");
  $("empty").classList.toggle("hidden",rows.length>0);
- $("productsList").querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>orderNow(b.dataset.order));
+ $("productsList").querySelectorAll("[data-order]").forEach(b=>b.onclick=()=>openProductDetail(b.dataset.order));
  $("productsList").querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{const card=b.closest(".info"),desc=card.querySelector(".desc"),expanded=desc.classList.toggle("expanded");b.textContent=expanded?"কম দেখুন":"আরও দেখুন";});
  $("productsList").querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>openProductDetail(b.dataset.detail));
  $("productsList").querySelectorAll("[data-wish]").forEach(b=>b.onclick=()=>toggleWishlist(b.dataset.wish));
@@ -498,7 +504,21 @@ try{cartQty=JSON.parse(localStorage.getItem("sfg_cart_qty_v1")||"{}");if(!cartQt
 function updateStoreCounts(){const c=$("cartCount");if(c)c.textContent=cartIds.length;}
 function toggleWishlist(id){id=String(id);wishlistIds=wishlistIds.includes(id)?wishlistIds.filter(x=>x!==id):[...wishlistIds,id];saveStoreLists();updateStoreCounts();}
 function addToCart(id){id=String(id);if(!cartIds.includes(id))cartIds.push(id);cartQty[id]=Math.max(1,Number(cartQty[id]||1));saveStoreLists();updateStoreCounts();}
-function openProductDetail(id){const p=products.find(x=>x.id===String(id));if(!p)return;const v=p.videoUrl&&/^https?:\/\//i.test(p.videoUrl)?`<video controls playsinline preload="metadata" src="${esc(p.videoUrl)}"></video>`:"";$("productDetailContent").innerHTML=`<img src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}">${v}<h2>${esc(p.name)}</h2><div class="pricebox">${p.originalPrice>shownPrice(p)?`<span class="oldprice">${money(p.originalPrice)}</span>`:""}<span class="saleprice">${money(shownPrice(p))}</span></div><p>${esc(p.description||"বিস্তারিত তথ্য শীঘ্রই যোগ করা হবে।")}</p><p class="status">🚚 ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><div class="detail-actions"><button data-detail-order="${esc(p.id)}">Order Now →</button><button class="secondary" data-detail-cart="${esc(p.id)}">🛒 Cart-এ যোগ</button><button class="secondary" data-detail-wish="${esc(p.id)}">♡ Wishlist</button></div>`;$("productDetailModal").classList.remove("hidden");$("productDetailContent").querySelector("[data-detail-order]").onclick=()=>{$("productDetailModal").classList.add("hidden");orderNow(p.id);};$("productDetailContent").querySelector("[data-detail-cart]").onclick=()=>addToCart(p.id);$("productDetailContent").querySelector("[data-detail-wish]").onclick=()=>toggleWishlist(p.id);}
+function openProductDetail(id){
+ const p=products.find(x=>x.id===String(id));if(!p)return;detailQty=1;
+ const v=p.videoUrl&&/^https?:\/\//i.test(p.videoUrl)?`<video controls playsinline preload="metadata" src="${esc(p.videoUrl)}"></video>`:"";
+ const shareUrl=location.origin+location.pathname+"?product="+encodeURIComponent(p.id);
+ $("productDetailContent").innerHTML=`<img src="${esc(p.image||"https://placehold.co/600x400?text=Product")}" alt="${esc(p.name)}"><div class="detail-badges"><span>✨ পণ্যের বিবরণ</span><span>🚚 COD সুবিধা</span><span>${p.inStock?"✅ স্টকে আছে":"❌ স্টক নেই"}</span></div>${v}<h2>${esc(p.name)}</h2><div class="pricebox">${p.originalPrice>shownPrice(p)?`<span class="oldprice">${money(p.originalPrice)}</span>`:""}<span class="saleprice">${money(shownPrice(p))}</span></div><div class="detail-description"><h3>📝 পণ্যের সম্পূর্ণ বিবরণ</h3><p>${esc(p.description||"পণ্যের বিস্তারিত তথ্য শীঘ্রই যোগ করা হবে।")}</p><p>⭐ গুণগত মান ও বৈশিষ্ট্য: পণ্যের বিবরণে দেওয়া তথ্য অনুযায়ী।</p></div><div class="detail-quantity"><b>📦 পরিমাণ নির্বাচন করুন</b><div class="detail-actions"><button type="button" class="secondary" id="detailQtyMinus" aria-label="পরিমাণ কমান">−</button><strong id="detailQtyValue">1</strong><button type="button" class="secondary" id="detailQtyPlus" aria-label="পরিমাণ বাড়ান">+</button></div><p class="status">মোট পণ্যমূল্য: <strong id="detailQtyTotal">${money(shownPrice(p))}</strong></p></div><p class="status">🚚 ঢাকা সিটির নির্ধারিত এলাকায় ৳৭০ | ঢাকার বাইরে ৳১৩০</p><div class="detail-actions"><button data-detail-order="${esc(p.id)}" ${p.inStock?"":"disabled"}>🛒 Order Now →</button><button class="secondary" type="button" id="copyProductLink">🔗 অর্ডার লিংক কপি</button><button class="secondary" data-detail-cart="${esc(p.id)}">🛒 Cart-এ যোগ</button><button class="secondary" data-detail-wish="${esc(p.id)}">♡ Wishlist</button></div><p class="hint" id="copyProductLinkMessage">Facebook পোস্টে এই লিংক দিলে ক্রেতা সরাসরি এই পণ্যের বিস্তারিত দেখতে পারবে।</p>`;
+ $("productDetailModal").classList.remove("hidden");
+ const qtyValue=$("detailQtyValue"),qtyTotal=$("detailQtyTotal");
+ const updateDetailQty=()=>{qtyValue.textContent=String(detailQty);qtyTotal.textContent=money(shownPrice(p)*detailQty);};
+ $("detailQtyMinus").onclick=()=>{detailQty=Math.max(1,detailQty-1);updateDetailQty();};
+ $("detailQtyPlus").onclick=()=>{detailQty=Math.min(99,detailQty+1);updateDetailQty();};
+ $("productDetailContent").querySelector("[data-detail-order]").onclick=()=>{$("productDetailModal").classList.add("hidden");orderNow(p.id,detailQty);};
+ $("productDetailContent").querySelector("[data-detail-cart]").onclick=()=>{addToCart(p.id);cartQty[p.id]=detailQty;saveStoreLists();updateStoreCounts();};
+ $("productDetailContent").querySelector("[data-detail-wish]").onclick=()=>toggleWishlist(p.id);
+ $("copyProductLink").onclick=async()=>{const msg=$("copyProductLinkMessage");try{await navigator.clipboard.writeText(shareUrl);msg.textContent="✅ পণ্যের অর্ডার লিংক কপি হয়েছে। Facebook পোস্টে পেস্ট করুন।";}catch(_){msg.textContent="এই লিংকটি কপি করুন: "+shareUrl;}};
+}
 function renderListModal(type){const ids=type==="cart"?cartIds:wishlistIds,box=$(type==="cart"?"cartItems":"wishlistItems");const list=ids.map(id=>products.find(p=>p.id===id)).filter(Boolean);box.innerHTML=list.length?list.map(p=>`<div class="order-card"><b>${esc(p.name)}</b> — ${money(shownPrice(p))}${type==="cart"?`<div class="detail-actions"><button class="secondary" data-qty-minus="${esc(p.id)}">−</button><b>${Number(cartQty[p.id]||1)}</b><button class="secondary" data-qty-plus="${esc(p.id)}">+</button><button class="secondary" data-list-remove="${esc(p.id)}">বাদ দিন</button></div>`:`<div class="detail-actions"><button data-list-order="${esc(p.id)}">Order Now</button><button class="secondary" data-list-remove="${esc(p.id)}">বাদ দিন</button></div>`}</div>`).join(""):`<p class="status">তালিকা খালি।</p>`;box.querySelectorAll("[data-list-order]").forEach(b=>b.onclick=()=>{$("wishlistModal").classList.add("hidden");orderNow(b.dataset.listOrder);});box.querySelectorAll("[data-qty-minus]").forEach(b=>b.onclick=()=>{const id=b.dataset.qtyMinus;cartQty[id]=Math.max(1,Number(cartQty[id]||1)-1);saveStoreLists();renderListModal("cart");});box.querySelectorAll("[data-qty-plus]").forEach(b=>b.onclick=()=>{const id=b.dataset.qtyPlus;cartQty[id]=Math.min(99,Number(cartQty[id]||1)+1);saveStoreLists();renderListModal("cart");});box.querySelectorAll("[data-list-remove]").forEach(b=>b.onclick=()=>{if(type==="cart"){cartIds=cartIds.filter(x=>x!==b.dataset.listRemove);delete cartQty[b.dataset.listRemove];}else wishlistIds=wishlistIds.filter(x=>x!==b.dataset.listRemove);saveStoreLists();renderListModal(type);updateStoreCounts();});}
 const openCart=()=>{$("cartModal").classList.remove("hidden");renderListModal("cart");};
 const openCartBtn=$("openCartBtn"),bottomCartBtn=$("bottomCartBtn");if(openCartBtn)openCartBtn.onclick=openCart;if(bottomCartBtn)bottomCartBtn.onclick=openCart;
@@ -507,7 +527,7 @@ const openWishlistBtn=$("openWishlistBtn"),bottomWishlistBtn=$("bottomWishlistBt
 $("cartCheckoutBtn").onclick=()=>{const items=cartIds.map(id=>({product:products.find(p=>p.id===id),qty:Math.max(1,Number(cartQty[id]||1))})).filter(x=>x.product&&x.product.inStock);if(!items.length){alert("Cart-এ অর্ডারযোগ্য পণ্য নেই।");return;}selectedProduct=null;checkoutItems=items;appliedDiscount=0;appliedCoupon="";$("cartModal").classList.add("hidden");$("couponCode").value="";$("couponMessage").textContent="কুপন প্রয়োগ করলে Discount Amount এখানে দেখাবে।";$("advanceMethod").value="bkash";$("transactionId").value="";updatePaymentInfo();$("checkoutModal").classList.remove("hidden");updateCheckoutTotal();};
 $("closeCartBtn").onclick=()=>$("cartModal").classList.add("hidden");$("closeWishlistBtn").onclick=()=>$("wishlistModal").classList.add("hidden");$("closeDetailBtn").onclick=()=>$("productDetailModal").classList.add("hidden");
 let checkoutItems=[],appliedDiscount=0,appliedCoupon="";
-function orderNow(id){const p=products.find(x=>x.id===id);if(!p||!p.inStock)return;selectedProduct=p;checkoutItems=[{product:p,qty:1}];appliedDiscount=0;appliedCoupon="";$("orderMessage").textContent="";$("sendOrderBtn").classList.remove("hidden");$("couponCode").value="";$("couponMessage").textContent="কুপন প্রয়োগ করলে Discount Amount এখানে দেখাবে।";$("advanceMethod").value="bkash";$("transactionId").value="";updatePaymentInfo();$("checkoutModal").classList.remove("hidden");updateCheckoutTotal();}
+function orderNow(id,qty=1){const p=products.find(x=>x.id===id);if(!p||!p.inStock)return;selectedProduct=p;checkoutItems=[{product:p,qty:Math.max(1,Math.min(99,Number(qty)||1))}];appliedDiscount=0;appliedCoupon="";$("orderMessage").textContent="";$("sendOrderBtn").classList.remove("hidden");$("couponCode").value="";$("couponMessage").textContent="কুপন প্রয়োগ করলে Discount Amount এখানে দেখাবে।";$("advanceMethod").value="bkash";$("transactionId").value="";updatePaymentInfo();$("checkoutModal").classList.remove("hidden");updateCheckoutTotal();}
 $("search").oninput=renderProducts;$("sort").onchange=renderProducts;
 document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));renderProducts();});
 function norm(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[য়]/g,"য়");}
