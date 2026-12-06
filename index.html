@@ -214,6 +214,32 @@ body{padding-bottom:64px}
 .whatsapp-float{position:fixed;right:14px;bottom:82px;z-index:45;display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:999px;background:#16a765;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 8px 24px #0006}
 .whatsapp-float svg{width:24px;height:24px;flex:none}.whatsapp-float small{display:block;font-size:10px;font-weight:500;opacity:.95}
 @media(max-width:480px){.whatsapp-float{right:10px;bottom:78px;padding:9px 12px;font-size:12px}}
+
+/* Final polish: six equal bottom tabs and compact, consistent product cards */
+.bottom-nav{display:flex;justify-content:space-around;gap:2px}
+.bottom-nav a,.bottom-nav button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:10px;line-height:1.35;text-align:center;white-space:nowrap}
+@media(max-width:600px){.bottom-nav{justify-content:space-around;overflow:visible}.bottom-nav a,.bottom-nav button{flex:1 1 0;min-width:0;font-size:10px;padding:6px 1px}}
+/* The Call tab remains on the storefront, but hides while Admin is in view. */
+body.admin-view .bottom-nav a[href^="tel:"]{display:none!important}
+/* Slightly smaller, consistent product-card proportions */
+#productsList .product>img{height:158px}
+#productsList .product .info{padding:10px}
+#productsList .product .info h3{font-size:13px;line-height:1.3;min-height:2.6em}
+#productsList .product .desc{font-size:11px;line-height:1.35}
+#productsList .product .saleprice{font-size:18px}
+#productsList .product .info>button[data-order]{font-size:11px;padding:8px 5px;min-height:34px}
+@media(max-width:600px){
+ #productsList .product>img{height:100px}
+ #productsList .product .info{padding:7px}
+ #productsList .product .info h3{font-size:11.5px;line-height:1.28;min-height:2.56em}
+ #productsList .product .desc{font-size:10px;line-height:1.3}
+ #productsList .product .oldprice{font-size:10px}
+ #productsList .product .saleprice{font-size:15px}
+ #productsList .product .saving{font-size:9px}
+ #productsList .product .stock{font-size:9px}
+ #productsList .product .info>button[data-order]{font-size:10px;padding:7px 4px;min-height:32px}
+}
+
 </style>
 </head>
 <body>
@@ -535,6 +561,15 @@ $("adminInfoTab").onclick=()=>showAdminTab("info");
 $("adminWorkTab").onclick=()=>showAdminTab("work");
 document.querySelectorAll('a[href="#admin"]').forEach(a=>a.addEventListener("click",()=>showAdminTab("info")));
 showAdminTab("info");
+// Hide only the bottom Call shortcut while the Admin section is visible.
+const adminSectionForNav=$("admin");
+if(adminSectionForNav && "IntersectionObserver" in window){
+ const adminVisibilityObserver=new IntersectionObserver(entries=>{
+  const visible=entries.some(entry=>entry.isIntersecting && entry.intersectionRatio>0.12);
+  document.body.classList.toggle("admin-view",visible);
+ },{threshold:[0,0.12,0.35]});
+ adminVisibilityObserver.observe(adminSectionForNav);
+}
 /* Firebase sign-in; all privileged actions are verified by Render backend. */
 async function backendAdmin(user){const token=await user.getIdToken(true);const r=await fetch(API_BASE+"/api/admin/me",{headers:{Authorization:"Bearer "+token}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Admin অনুমোদিত নয়");return d.admin||{};}
 async function refreshAdmin(user){if(!user){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");$("adminLockedNote").classList.remove("hidden");$("adminInfoStatus").textContent="Admin Information: Login ও Password Reset এখানে থাকবে। Admin-এর কাজ আলাদা “Admin কাজ” ট্যাবে থাকবে।";showAdminTab("info");return false;}try{const info=await backendAdmin(user);activeAdmin=user;$("loginArea").classList.add("hidden");$("adminArea").classList.remove("hidden");$("adminPanelHeading").classList.remove("hidden");$("adminLockedNote").classList.add("hidden");$("adminInfoStatus").textContent="Login সফল হয়েছে। Admin-এর সব কাজ “Admin কাজ” ট্যাবে রাখা হয়েছে।";$("adminEmail").textContent="অনুমোদিত Admin: "+(info.email||user.email||"");renderAdminProducts();renderEventProductChoices();await loadAdminOrders({initial:true});await loadEvents();startOrderPolling();if("Notification" in window&&Notification.permission==="granted"){registerAdminPush(false).catch(e=>console.warn("Push registration:",e.message));} $("adminMessage").textContent="Admin Login সফল। Admin কাজ ট্যাবে গিয়ে পরিচালনা করুন।";showAdminTab("work");return true;}catch(e){$("loginArea").classList.remove("hidden");$("adminArea").classList.add("hidden");$("adminPanelHeading").classList.add("hidden");$("adminLockedNote").classList.remove("hidden");$("loginMessage").textContent=e.message;showAdminTab("info");return false;}}
